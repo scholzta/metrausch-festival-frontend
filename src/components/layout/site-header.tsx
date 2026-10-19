@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Menu } from 'lucide-react'
+import { Link, NavLink } from 'react-router'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -18,7 +19,6 @@ import { OrnamentRule } from './ornament-rule'
 import { Rune } from './rune'
 
 export function SiteHeader() {
-  const [active, setActive] = useState(navigation[0]?.href)
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -49,8 +49,8 @@ export function SiteHeader() {
           className="relative mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-6 lg:px-8"
         >
           {/* ── Sigil and wordmark ─────────────────────────────────── */}
-          <a
-            href="#top"
+          <Link
+            to="/"
             className="group focus-visible:outline-gold-400 flex items-center gap-3.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4"
           >
             <span className="text-gold-500 group-hover:text-gold-300 relative transition-all duration-500 group-hover:drop-shadow-[0_0_10px_rgba(212,175,55,0.5)]">
@@ -66,34 +66,38 @@ export function SiteHeader() {
                 Festival {festivalYearRoman}
               </span>
             </span>
-          </a>
+          </Link>
 
           {/* ── The written words ──────────────────────────────────── */}
           <ul className="hidden items-center lg:flex">
             {navigation.map((item, index) => (
-              <li key={item.href} className="flex items-center">
+              <li key={item.to} className="flex items-center">
                 {index > 0 && (
                   <BranchDivider className="text-moss-500/70 h-6 w-4" />
                 )}
-                <a
-                  href={item.href}
-                  onClick={() => setActive(item.href)}
-                  aria-current={active === item.href ? 'page' : undefined}
-                  className={`group font-display focus-visible:outline-gold-400 relative px-5 py-2 text-[0.7rem] font-medium tracking-[0.26em] uppercase transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 ${
-                    active === item.href
-                      ? 'text-gold-300 drop-shadow-[0_0_10px_rgba(212,175,55,0.4)]'
-                      : 'text-vellum-300/75 hover:text-gold-300 hover:drop-shadow-[0_0_10px_rgba(212,175,55,0.45)]'
-                  }`}
+                <NavLink
+                  to={item.to}
+                  className={({ isActive }) =>
+                    `group font-display focus-visible:outline-gold-400 relative px-5 py-2 text-[0.7rem] font-medium tracking-[0.26em] uppercase transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 ${
+                      isActive
+                        ? 'text-gold-300 drop-shadow-[0_0_10px_rgba(212,175,55,0.4)]'
+                        : 'text-vellum-300/75 hover:text-gold-300 hover:drop-shadow-[0_0_10px_rgba(212,175,55,0.45)]'
+                    }`
+                  }
                 >
-                  {item.label}
-                  <span
-                    className={`bg-gold-400 absolute -bottom-0.5 left-1/2 size-1 -translate-x-1/2 rotate-45 transition-all duration-300 ${
-                      active === item.href
-                        ? 'scale-100 opacity-100'
-                        : 'scale-0 opacity-0 group-hover:scale-100 group-hover:opacity-70'
-                    }`}
-                  />
-                </a>
+                  {({ isActive }) => (
+                    <>
+                      {item.label}
+                      <span
+                        className={`bg-gold-400 absolute -bottom-0.5 left-1/2 size-1 -translate-x-1/2 rotate-45 transition-all duration-300 ${
+                          isActive
+                            ? 'scale-100 opacity-100'
+                            : 'scale-0 opacity-0 group-hover:scale-100 group-hover:opacity-70'
+                        }`}
+                      />
+                    </>
+                  )}
+                </NavLink>
               </li>
             ))}
           </ul>
@@ -139,24 +143,23 @@ export function SiteHeader() {
 
                   <ul className="relative flex flex-col px-4">
                     {navigation.map((item, index) => (
-                      <li key={item.href}>
-                        <a
-                          href={item.href}
-                          onClick={() => {
-                            setActive(item.href)
-                            setMenuOpen(false)
-                          }}
-                          className={`border-canopy-700/70 font-display flex items-baseline gap-4 border-b px-4 py-4 text-sm tracking-[0.2em] uppercase transition-colors duration-300 ${
-                            active === item.href
-                              ? 'text-gold-300'
-                              : 'text-vellum-300/80 hover:text-gold-300'
-                          }`}
+                      <li key={item.to}>
+                        <NavLink
+                          to={item.to}
+                          onClick={() => setMenuOpen(false)}
+                          className={({ isActive }) =>
+                            `border-canopy-700/70 font-display flex items-baseline gap-4 border-b px-4 py-4 text-sm tracking-[0.2em] uppercase transition-colors duration-300 ${
+                              isActive
+                                ? 'text-gold-300'
+                                : 'text-vellum-300/80 hover:text-gold-300'
+                            }`
+                          }
                         >
                           <span className="text-moss-500/80 flex w-4 justify-center">
                             <Rune name={item.rune} className="h-4 w-3" />
                           </span>
                           {item.label}
-                        </a>
+                        </NavLink>
                         {index === navigation.length - 1 && (
                           <OrnamentRule className="text-moss-600/50 mt-6 h-4 w-full" />
                         )}

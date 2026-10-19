@@ -57,7 +57,13 @@ export const festivalYear = Number(site.dates.start.slice(0, 4))
 
 export const festivalYearRoman = toRoman(festivalYear)
 
-/** Every day of the festival, derived from the dates above. */
+/**
+ * Every full day of the festival, derived from the dates above.
+ *
+ * `dates.end` is the morning the festival ends, so it is not itself a day:
+ * a festival from the 27th to the 30th runs three days and breaks up at
+ * dawn on the 30th.
+ */
 export const festivalDays: { day: string; date: string }[] = (() => {
   const start = new Date(`${site.dates.start}T00:00:00Z`)
   const end = new Date(`${site.dates.end}T00:00:00Z`)
@@ -65,7 +71,7 @@ export const festivalDays: { day: string; date: string }[] = (() => {
 
   for (
     let cursor = new Date(start);
-    cursor <= end;
+    cursor < end;
     cursor.setUTCDate(cursor.getUTCDate() + 1)
   ) {
     days.push({
@@ -74,6 +80,21 @@ export const festivalDays: { day: string; date: string }[] = (() => {
         timeZone: 'UTC',
       }),
       date: cursor.toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'long',
+        timeZone: 'UTC',
+      }),
+    })
+  }
+
+  // A one-day festival has the same start and end.
+  if (days.length === 0) {
+    days.push({
+      day: start.toLocaleDateString('en-GB', {
+        weekday: 'long',
+        timeZone: 'UTC',
+      }),
+      date: start.toLocaleDateString('en-GB', {
         day: 'numeric',
         month: 'long',
         timeZone: 'UTC',

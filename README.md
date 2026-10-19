@@ -28,6 +28,30 @@ npm run dev
 
 The app runs at <http://localhost:5173>.
 
+## Routing
+
+The site is a single-page app with real routes, handled by React Router 8.
+`src/router.tsx` holds the route table.
+
+| Path          | Page             | Data             |
+| ------------- | ---------------- | ---------------- |
+| `/`           | `home-page`      | `/api/bands`     |
+| `/lineup`     | `lineup-page`    | `/api/bands`     |
+| `/timetable`  | `timetable-page` | `/api/timetable` |
+| `/stages`     | `stages-page`    | `/api/locations` |
+| `/merch`      | `merch-page`     | `/api/merch`     |
+| `/grimoire`   | `grimoire-page`  | — (static)       |
+| anything else | `not-found-page` | — (404)          |
+
+Every page lives in `src/pages/`, and `RootLayout` wraps them all in the
+header and footer. The header's active link comes from React Router's
+`NavLink`, so it follows the URL without any state of its own.
+
+> **Deployment note.** A single-page app needs its host to fall back to
+> `index.html` for unknown paths, or a hard refresh on `/lineup` will 404.
+> `vite preview` already does this. For nginx:
+> `try_files $uri $uri/ /index.html;`
+
 ## Scripts
 
 | Script                 | Description                        |
@@ -46,21 +70,23 @@ The app runs at <http://localhost:5173>.
 ```
 src/
 ├── components/
-│   ├── layout/       # SiteHeader, BrandMark, Canopy, TreeLine, Rune, …
+│   ├── layout/       # SiteHeader, RootLayout, BrandMark, Canopy, TreeLine, …
 │   └── ui/          # shadcn/ui components (generated, do not edit by hand)
 ├── config/
 │   ├── navigation.ts # nav items and their runes
 │   └── site.ts       # site metadata, plus derived days and year
 ├── hooks/
-│   └── use-bands.ts  # loads the lineup from the API
+│   ├── use-api.ts    # typed fetch with loading and error state
+│   └── use-bands.ts  # the lineup, built on use-api
 ├── lib/
 │   ├── api.ts        # typed API client
 │   ├── env.ts        # typed access to VITE_* environment variables
 │   └── utils.ts      # `cn()` class-name helper
-├── App.tsx
-├── index.css        # Tailwind + shadcn theme tokens, Metrausch palette
+├── pages/            # one file per route
+├── router.tsx        # the route table
+├── index.css         # Tailwind + shadcn theme tokens, Metrausch palette
 ├── main.tsx
-└── vite-env.d.ts    # ImportMetaEnv typing
+└── vite-env.d.ts     # ImportMetaEnv typing
 ```
 
 ## Theme
@@ -99,10 +125,14 @@ everywhere:
 ```ts
 site.dates = { start: '2027-05-27', end: '2027-05-30' }
 
-festivalDays // → Thu 27 May, Fri 28 May, Sat 29 May, Sun 30 May
+festivalDays // → Thu 27 May, Fri 28 May, Sat 29 May
 festivalYearRoman // → 'MMXXVII'
-festivalTagline // → '4 days. One sacred ground. Pure electronic music.'
+festivalTagline // → '3 days. One sacred ground. Pure electronic music.'
 ```
+
+`dates.end` is the morning the festival breaks up, not a day of its own — a
+festival from the 27th to the 30th runs three days and ends at dawn on the
+30th. This matches the three day passes in the backend's `TicketType` enum.
 
 ## Path alias
 
