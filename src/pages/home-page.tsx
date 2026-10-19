@@ -6,6 +6,7 @@ import { Canopy } from '@/components/layout/canopy'
 import { FireflyField } from '@/components/layout/firefly-field'
 import { OrnamentRule } from '@/components/layout/ornament-rule'
 import { TreeLine } from '@/components/layout/tree-line'
+import { OfferingsSection } from '@/components/offerings/offerings-section'
 import { useBands } from '@/hooks/use-bands.ts'
 import { festivalDays, festivalTagline, festivalYearRoman } from '@/config/site'
 import { site } from '@/config/site'
@@ -153,6 +154,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ── Beyond the stage ────────────────────────────────────── */}
+      <OfferingsSection />
     </>
   )
 }

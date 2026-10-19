@@ -71,9 +71,11 @@ header and footer. The header's active link comes from React Router's
 src/
 ├── components/
 │   ├── layout/       # SiteHeader, RootLayout, BrandMark, Canopy, TreeLine, …
+│   ├── offerings/    # the "In the Wood" cards and their symbols
 │   └── ui/          # shadcn/ui components (generated, do not edit by hand)
 ├── config/
 │   ├── navigation.ts # nav items and their runes
+│   ├── offerings.ts  # the festival offerings on the landing page
 │   └── site.ts       # site metadata, plus derived days and year
 ├── hooks/
 │   ├── use-api.ts    # typed fetch with loading and error state
