@@ -131,51 +131,61 @@ export function SiteHeader() {
                 style={{ width: '100%', maxWidth: '100%' }}
                 className="border-moss-600/40 bg-canopy-950/98 [&_[data-slot=sheet-close]]:text-gold-400 [&_[data-slot=sheet-close]]:hover:bg-canopy-800 [&_[data-slot=sheet-close]]:hover:text-gold-200 w-full gap-0 border-l p-0 backdrop-blur-xl"
               >
-                <Canopy className="text-canopy-700/60 pointer-events-none absolute inset-x-0 top-0 h-28" />
-                <TreeLine className="text-forest-deep pointer-events-none absolute inset-x-0 bottom-0 h-32 w-full" />
+                <Canopy className="text-canopy-700/60 pointer-events-none absolute inset-x-0 top-0 h-24" />
+                <TreeLine className="text-forest-deep pointer-events-none absolute inset-x-0 bottom-0 h-24 w-full" />
                 <div className="bg-bark-grain pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-overlay" />
 
-                <div className="relative flex h-full scrollbar-none flex-col overflow-y-auto">
-                  <div className="justify-[safe_center] flex flex-1 flex-col items-center gap-3 px-8 pt-16 pb-28 text-center">
-                    <BrandMark className="text-gold-400 size-14" />
-                    <SheetTitle className="text-gilded font-display text-2xl tracking-[0.24em] uppercase">
+                {/*
+                  The title and the ticket button are pinned; only the list of
+                  entries scrolls. On a short phone that keeps both the
+                  heading and the button on screen, and the list can still be
+                  scrolled if it does not fit.
+                */}
+                <div className="relative flex h-full flex-col">
+                  <div className="relative flex flex-col items-center gap-2 px-8 pt-12 pb-4 text-center">
+                    <BrandMark className="text-gold-400 size-12" />
+                    <SheetTitle className="text-gilded font-display text-xl tracking-[0.24em] uppercase">
                       {site.name}
                     </SheetTitle>
-                    <SheetDescription className="text-vellum-400/70 text-[0.62rem] tracking-[0.36em] uppercase">
+                    <SheetDescription className="text-vellum-400/70 text-[0.6rem] tracking-[0.36em] uppercase">
                       Choose thy gate
                     </SheetDescription>
-                    <OrnamentRule className="text-moss-500/70 mt-1 h-4 w-48" />
-
-                    <nav className="mt-6 w-full max-w-sm">
-                      <ul>
-                        {navigation.map((item, index) => (
-                          <li key={item.to}>
-                            <NavLink
-                              to={item.to}
-                              onClick={() => setMenuOpen(false)}
-                              className={({ isActive }) =>
-                                `border-canopy-700/70 font-display flex items-center justify-center gap-5 border-b px-4 py-3.5 text-lg tracking-[0.24em] uppercase transition-colors duration-300 ${
-                                  isActive
-                                    ? 'text-gold-300'
-                                    : 'text-vellum-300/80 hover:text-gold-300'
-                                }`
-                              }
-                            >
-                              <span className="text-moss-500/80 flex w-4 justify-center">
-                                <Rune name={item.rune} className="h-6 w-3.5" />
-                              </span>
-                              {item.label}
-                            </NavLink>
-                            {index === navigation.length - 1 && (
-                              <OrnamentRule className="text-moss-600/50 mt-5 h-4 w-full" />
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    </nav>
+                    <OrnamentRule className="text-moss-500/70 mt-1 h-3.5 w-44" />
                   </div>
 
-                  <div className="relative px-8 pt-4 pb-10">
+                  <nav className="relative min-h-0 flex-1 overflow-hidden">
+                    <ul className="justify-[safe_center] flex h-full scrollbar-none flex-col overflow-y-auto px-8">
+                      {navigation.map((item, index) => (
+                        <li key={item.to}>
+                          <NavLink
+                            to={item.to}
+                            onClick={() => setMenuOpen(false)}
+                            className={({ isActive }) =>
+                              `border-canopy-700/70 font-display flex items-center justify-center gap-5 border-b px-4 py-3 text-lg tracking-[0.24em] uppercase transition-colors duration-300 ${
+                                isActive
+                                  ? 'text-gold-300'
+                                  : 'text-vellum-300/80 hover:text-gold-300'
+                              }`
+                            }
+                          >
+                            <span className="text-moss-500/80 flex w-4 justify-center">
+                              <Rune name={item.rune} className="h-5 w-3.5" />
+                            </span>
+                            {item.label}
+                          </NavLink>
+                          {index === navigation.length - 1 && (
+                            <OrnamentRule className="text-moss-600/50 mt-4 h-3.5 w-full" />
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+
+                    {/* hints that the list continues */}
+                    <div className="from-canopy-950 pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b to-transparent" />
+                    <div className="from-canopy-950 pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t to-transparent" />
+                  </nav>
+
+                  <div className="relative px-8 pt-4 pb-8">
                     <Button
                       onClick={() => setMenuOpen(false)}
                       className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 mx-auto w-full max-w-sm rounded-none border bg-gradient-to-b text-[0.68rem] font-semibold tracking-[0.24em] uppercase"
