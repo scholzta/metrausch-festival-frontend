@@ -8,21 +8,40 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
-  The Metrausch palette: ink and vellum, gold leaf, oxblood and patina.
-  Kept separate from the shadcn semantic tokens so the component library
-  keeps working while the site itself wears a different skin.
+  The Metrausch palette: an old wood at dusk — canopy, bark and moss, with
+  gold leaf catching the last light. Kept separate from the shadcn semantic
+  tokens so the component library keeps working while the site itself wears
+  a different skin.
 */
 @theme {
   --font-display: 'Cinzel Variable', 'Cinzel', serif;
   --font-body: 'EB Garamond Variable', 'EB Garamond', Georgia, serif;
 
-  --color-ink-950: oklch(0.15 0.018 268);
-  --color-ink-900: oklch(0.19 0.022 268);
-  --color-ink-800: oklch(0.24 0.028 266);
-  --color-ink-700: oklch(0.3 0.032 264);
-  --color-ink-600: oklch(0.39 0.036 262);
-  --color-ink-500: oklch(0.5 0.038 260);
+  /* Canopy — the dark above the trees */
+  --color-canopy-950: oklch(0.16 0.028 152);
+  --color-canopy-900: oklch(0.2 0.033 150);
+  --color-canopy-800: oklch(0.25 0.038 148);
+  --color-canopy-700: oklch(0.31 0.042 146);
+  --color-canopy-600: oklch(0.4 0.045 144);
 
+  /* The far edge of the wood, darker still */
+  --color-forest-deep: oklch(0.105 0.022 152);
+
+  /* Moss and fern — what grows in the clearing */
+  --color-moss-600: oklch(0.44 0.08 140);
+  --color-moss-500: oklch(0.53 0.09 139);
+  --color-moss-400: oklch(0.62 0.1 137);
+  --color-fern-300: oklch(0.72 0.095 135);
+  --color-fern-200: oklch(0.81 0.085 133);
+
+  /* Bark and loam — the ground underfoot */
+  --color-bark-900: oklch(0.21 0.032 58);
+  --color-bark-800: oklch(0.27 0.038 55);
+  --color-bark-700: oklch(0.34 0.042 52);
+  --color-bark-500: oklch(0.46 0.05 49);
+  --color-loam-600: oklch(0.33 0.045 68);
+
+  /* Gold leaf — sunlight through the leaves */
   --color-gold-200: oklch(0.92 0.08 88);
   --color-gold-300: oklch(0.86 0.105 85);
   --color-gold-400: oklch(0.79 0.125 80);
@@ -31,6 +50,7 @@
   --color-gold-700: oklch(0.49 0.1 66);
   --color-gold-800: oklch(0.37 0.08 64);
 
+  /* Oxblood and patina — wax, verdigris, old things */
   --color-oxblood-300: oklch(0.66 0.15 25);
   --color-oxblood-400: oklch(0.55 0.17 23);
   --color-oxblood-500: oklch(0.47 0.16 22);
@@ -42,6 +62,7 @@
   --color-patina-500: oklch(0.61 0.085 183);
   --color-patina-600: oklch(0.5 0.08 182);
 
+  /* Vellum — the old light on the page */
   --color-vellum-100: oklch(0.94 0.022 85);
   --color-vellum-200: oklch(0.88 0.03 83);
   --color-vellum-300: oklch(0.79 0.035 80);
@@ -49,22 +70,41 @@
 
   --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --animate-ember: ember-rise linear infinite;
+  --animate-firefly: firefly-drift ease-in-out infinite;
 
-  @keyframes ember-rise {
+  @keyframes firefly-drift {
     0% {
-      transform: translate3d(0, 0, 0) scale(1);
+      transform: translate3d(0, 0, 0) scale(0.7);
       opacity: 0;
     }
-    10% {
+    12% {
       opacity: 0.9;
     }
-    85% {
-      opacity: 0.45;
+    50% {
+      transform: translate3d(var(--drift, 20px), -40vh, 0) scale(1);
+      opacity: 0.55;
+    }
+    88% {
+      opacity: 0.8;
     }
     100% {
-      transform: translate3d(var(--drift, 20px), -110vh, 0) scale(0.35);
+      transform: translate3d(calc(var(--drift, 20px) * -0.4), -80vh, 0)
+        scale(0.6);
       opacity: 0;
+    }
+  }
+
+  --animate-twinkle: twinkle ease-in-out infinite;
+
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 0.15;
+      transform: scale(0.85);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1);
     }
   }
 }
@@ -186,17 +226,29 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-ink-950 text-vellum-200 font-body;
+    @apply bg-canopy-950 text-vellum-200 font-body;
+    /* Light breaking through the canopy, and the dark of the wood below. */
     background-image:
       radial-gradient(
-        ellipse 80rem 40rem at 50% -10%,
-        oklch(0.24 0.05 268 / 0.9),
+        ellipse 60rem 26rem at 50% -8%,
+        oklch(0.34 0.06 145 / 0.55),
         transparent
       ),
       radial-gradient(
-        ellipse 50rem 30rem at 90% 10%,
-        oklch(0.38 0.09 22 / 0.18),
+        ellipse 34rem 22rem at 12% 18%,
+        oklch(0.26 0.05 138 / 0.5),
         transparent
+      ),
+      radial-gradient(
+        ellipse 34rem 22rem at 88% 26%,
+        oklch(0.3 0.055 60 / 0.28),
+        transparent
+      ),
+      linear-gradient(
+        to bottom,
+        oklch(0.17 0.03 152) 0%,
+        oklch(0.19 0.035 150) 45%,
+        oklch(0.14 0.03 145) 100%
       );
     background-attachment: fixed;
     text-rendering: optimizeLegibility;
@@ -206,8 +258,8 @@
     scroll-behavior: smooth;
   }
   ::selection {
-    background-color: var(--color-gold-700);
-    color: var(--color-ink-950);
+    background-color: var(--color-moss-500);
+    color: var(--color-canopy-950);
   }
 }
 
@@ -239,9 +291,14 @@
     }
   }
 
-  /* Faint noise, so the ink reads as vellum and not as flat colour. */
+  /* Faint noise, so the wood reads as bark and not as flat colour. */
   .bg-vellum-grain {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+  }
+
+  /* Longer, coarser grain — the grain of bark rather than of paper. */
+  .bg-bark-grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02 0.14' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23b)' opacity='0.5'/%3E%3C/svg%3E");
   }
 
   @media (prefers-reduced-motion: reduce) {

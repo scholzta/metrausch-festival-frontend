@@ -1,13 +1,13 @@
 import type { SVGProps } from 'react'
 
 /**
- * A horizontal rule with a lozenge at its heart and tapered ends — the
- * sort of rule that separates chapters in an illuminated manuscript.
+ * A creeping vine with leaves, the way a chapter might be separated in a
+ * herbal or a bestiary.
  */
 export function OrnamentRule({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
     <svg
-      viewBox="0 0 240 12"
+      viewBox="0 0 240 16"
       fill="none"
       preserveAspectRatio="none"
       aria-hidden="true"
@@ -15,25 +15,34 @@ export function OrnamentRule({ className, ...props }: SVGProps<SVGSVGElement>) {
       {...props}
     >
       <path
-        d="M0 6h103M137 6h103"
+        d="M0 8c18 0 26-4 38-4s18 4 34 4 20-4 34-4"
         stroke="currentColor"
-        strokeWidth="1"
-        opacity="0.4"
+        strokeWidth="1.3"
+        opacity="0.5"
       />
       <path
-        d="M120 1.5 124.5 6 120 10.5 115.5 6 120 1.5Z"
+        d="M240 8c-18 0-26-4-38-4s-18 4-34 4-20-4-34-4"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        opacity="0.5"
+      />
+      {/* leaves along the stems */}
+      <path
+        d="M14 5.6c-3.2 0-5-1.9-5.2-4.4 3-.5 5.2.9 5.2 4.4ZM32 8.4c3.2 0 5-1.9 5.2-4.4-3-.5-5.2.9-5.2 4.4ZM208 5.6c-3.2 0-5-1.9-5.2-4.4 3-.5 5.2.9 5.2 4.4ZM226 8.4c3.2 0 5-1.9 5.2-4.4-3-.5-5.2.9-5.2 4.4Z"
         fill="currentColor"
-        opacity="0.85"
+        opacity="0.75"
+      />
+      {/* the bud at the heart */}
+      <path
+        d="M120 3.4c4.4 0 7.2 2.5 7.2 5.6s-2.8 5.6-7.2 5.6-7.2-2.5-7.2-5.6 2.8-5.6 7.2-5.6Z"
+        fill="currentColor"
       />
       <path
-        d="M108 3.5 111 6l-3 2.5L105 6l3-2.5Z"
-        fill="currentColor"
-        opacity="0.4"
-      />
-      <path
-        d="M132 3.5 135 6l-3 2.5L129 6l3-2.5Z"
-        fill="currentColor"
-        opacity="0.4"
+        d="M120 3.4c0-2.2.9-3.5 2.6-4.1"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        opacity="0.75"
       />
     </svg>
   )

@@ -1,8 +1,9 @@
 import type { SVGProps } from 'react'
 
 /**
- * The Metrausch sigil: a rune inscribed in a triangle, ringed in gold.
- * Decorative only — the accessible name lives on the link that wraps it.
+ * The Metrausch sigil: a world tree inscribed in a ring — roots below,
+ * branches above, and the gold of the sun caught in the leaves.
+ * Decorative only; the accessible name lives on the link that wraps it.
  */
 export function BrandMark({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
@@ -13,37 +14,59 @@ export function BrandMark({ className, ...props }: SVGProps<SVGSVGElement>) {
       className={className}
       {...props}
     >
+      {/* the ring */}
       <circle
         cx="32"
         cy="32"
-        r="30"
+        r="29.5"
         stroke="currentColor"
-        strokeWidth="1"
-        opacity="0.5"
+        strokeWidth="1.1"
+        opacity="0.45"
       />
-      <circle
-        cx="32"
-        cy="32"
-        r="26.5"
-        stroke="currentColor"
-        strokeWidth="0.5"
-        opacity="0.3"
-      />
+
+      {/* roots, spreading into the loam */}
       <path
-        d="M32 9.5 53 47.5H11L32 9.5Z"
+        d="M32 45v7M32 52c-4 0-7-1.6-9-4.2M32 52c4 0 7-1.6 9-4.2"
         stroke="currentColor"
-        strokeWidth="1"
-        opacity="0.65"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M18 43V21l14 12 14-12v22"
-        stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="1.3"
         strokeLinecap="round"
-        strokeLinejoin="round"
+        opacity="0.7"
       />
-      <circle cx="32" cy="32" r="2.5" fill="currentColor" />
+
+      {/* trunk */}
+      <path
+        d="M29 46V25M35 46V25"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+
+      {/* branches */}
+      <path
+        d="M32 37 22 29M32 42 42 33M32 31 25 23M32 31l7-8"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        opacity="0.9"
+      />
+
+      {/* three leaves, catching what light there is */}
+      <path
+        d="M22 29c-4.2 0-6.6-2.4-6.8-5.6 4-.7 6.8 1.2 6.8 5.6Z"
+        fill="currentColor"
+      />
+      <path
+        d="M42 33c4.2 0 6.6-2.4 6.8-5.6-4-.7-6.8 1.2-6.8 5.6Z"
+        fill="currentColor"
+      />
+      <path
+        d="M25 23c-3.8 0-6-2.2-6.2-5.2 3.7-.6 6.2 1.1 6.2 5.2Z"
+        fill="currentColor"
+        opacity="0.85"
+      />
+
+      {/* the sun caught at the crown */}
+      <circle cx="32" cy="13" r="2.4" fill="currentColor" />
     </svg>
   )
 }

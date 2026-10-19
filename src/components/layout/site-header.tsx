@@ -9,12 +9,13 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
-import { site } from '@/config/site'
+import { site, festivalYearRoman } from '@/config/site'
 import { navigation } from '@/config/navigation'
+import { BranchDivider } from './branch-divider'
 import { BrandMark } from './brand-mark'
+import { Canopy } from './canopy'
 import { OrnamentRule } from './ornament-rule'
 import { Rune } from './rune'
-import { RuneDivider } from './rune-divider'
 
 export function SiteHeader() {
   const [active, setActive] = useState(navigation[0]?.href)
@@ -30,18 +31,18 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50">
-      {/* the gilt rule crowning the lintel */}
-      <div className="via-gold-500/70 h-px bg-gradient-to-r from-transparent to-transparent" />
+      {/* leaves closing in overhead */}
+      <Canopy className="text-canopy-800/70 pointer-events-none absolute inset-x-0 top-0 h-16" />
 
       <div className="relative">
         <div
           className={`absolute inset-0 transition-colors duration-500 ${
             scrolled
-              ? 'bg-ink-950/95 backdrop-blur-md'
-              : 'bg-ink-950/70 backdrop-blur-sm'
+              ? 'bg-canopy-950/95 backdrop-blur-md'
+              : 'bg-canopy-950/60 backdrop-blur-sm'
           }`}
         />
-        <div className="bg-vellum-grain pointer-events-none absolute inset-0 opacity-[0.035] mix-blend-overlay" />
+        <div className="bg-bark-grain pointer-events-none absolute inset-0 opacity-[0.05] mix-blend-overlay" />
 
         <nav
           aria-label="Primary"
@@ -62,7 +63,7 @@ export function SiteHeader() {
                 Metrausch
               </span>
               <span className="text-vellum-400/70 mt-1.5 text-[0.58rem] font-medium tracking-[0.42em] uppercase">
-                Festival MMXXVI
+                Festival {festivalYearRoman}
               </span>
             </span>
           </a>
@@ -72,7 +73,7 @@ export function SiteHeader() {
             {navigation.map((item, index) => (
               <li key={item.href} className="flex items-center">
                 {index > 0 && (
-                  <RuneDivider className="text-gold-600/60 h-5 w-[9px]" />
+                  <BranchDivider className="text-moss-500/70 h-6 w-4" />
                 )}
                 <a
                   href={item.href}
@@ -100,7 +101,7 @@ export function SiteHeader() {
           {/* ── The summons and the menu ───────────────────────────── */}
           <div className="flex items-center gap-3">
             <Button
-              className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-ink-950 hover:from-gold-200 hover:to-gold-600 hidden rounded-none border bg-gradient-to-b text-[0.68rem] font-semibold tracking-[0.24em] uppercase shadow-[0_0_20px_rgba(212,175,55,0.25)] transition-all duration-300 hover:shadow-[0_0_28px_rgba(212,175,55,0.45)] sm:inline-flex"
+              className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 hover:from-gold-200 hover:to-gold-600 hidden rounded-none border bg-gradient-to-b text-[0.68rem] font-semibold tracking-[0.24em] uppercase shadow-[0_0_20px_rgba(212,175,55,0.25)] transition-all duration-300 hover:shadow-[0_0_28px_rgba(212,175,55,0.45)] sm:inline-flex"
               size="lg"
             >
               Tickets
@@ -112,7 +113,7 @@ export function SiteHeader() {
                   variant="outline"
                   size="icon"
                   aria-label="Open the menu"
-                  className="border-gold-700/50 bg-ink-900/60 text-gold-400 hover:border-gold-500 hover:bg-ink-800 hover:text-gold-200 rounded-none lg:hidden"
+                  className="border-moss-600/50 bg-canopy-900/70 text-gold-400 hover:border-moss-400 hover:bg-canopy-800 hover:text-gold-200 rounded-none lg:hidden"
                 >
                   <Menu className="size-5" />
                 </Button>
@@ -120,20 +121,20 @@ export function SiteHeader() {
 
               <SheetContent
                 side="right"
-                className="border-gold-700/40 bg-ink-950/98 w-[19rem] gap-0 border-l p-0 backdrop-blur-xl sm:max-w-[19rem]"
+                className="border-moss-600/40 bg-canopy-950/98 w-[19rem] gap-0 border-l p-0 backdrop-blur-xl sm:max-w-[19rem]"
               >
-                <div className="bg-vellum-grain pointer-events-none absolute inset-0 opacity-[0.04] mix-blend-overlay" />
+                <div className="bg-bark-grain pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-overlay" />
 
                 <div className="relative flex h-full flex-col">
                   <div className="flex flex-col items-center gap-3 px-8 pt-10 pb-7 text-center">
-                    <BrandMark className="text-gold-500 size-12" />
+                    <BrandMark className="text-moss-400 size-12" />
                     <SheetTitle className="text-gilded font-display text-base tracking-[0.24em] uppercase">
                       {site.name}
                     </SheetTitle>
                     <SheetDescription className="text-vellum-400/70 text-[0.6rem] tracking-[0.36em] uppercase">
                       Choose thy gate
                     </SheetDescription>
-                    <OrnamentRule className="text-gold-600/70 mt-1 h-3 w-40" />
+                    <OrnamentRule className="text-moss-500/70 mt-1 h-4 w-40" />
                   </div>
 
                   <ul className="relative flex flex-col px-4">
@@ -145,19 +146,19 @@ export function SiteHeader() {
                             setActive(item.href)
                             setMenuOpen(false)
                           }}
-                          className={`border-ink-700/70 font-display flex items-baseline gap-4 border-b px-4 py-4 text-sm tracking-[0.2em] uppercase transition-colors duration-300 ${
+                          className={`border-canopy-700/70 font-display flex items-baseline gap-4 border-b px-4 py-4 text-sm tracking-[0.2em] uppercase transition-colors duration-300 ${
                             active === item.href
                               ? 'text-gold-300'
                               : 'text-vellum-300/80 hover:text-gold-300'
                           }`}
                         >
-                          <span className="text-gold-600/80 flex w-4 justify-center">
+                          <span className="text-moss-500/80 flex w-4 justify-center">
                             <Rune name={item.rune} className="h-4 w-3" />
                           </span>
                           {item.label}
                         </a>
                         {index === navigation.length - 1 && (
-                          <OrnamentRule className="text-gold-700/50 mt-6 h-3 w-full" />
+                          <OrnamentRule className="text-moss-600/50 mt-6 h-4 w-full" />
                         )}
                       </li>
                     ))}
@@ -166,7 +167,7 @@ export function SiteHeader() {
                   <div className="relative mt-auto px-8 pt-8 pb-10">
                     <Button
                       onClick={() => setMenuOpen(false)}
-                      className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-ink-950 w-full rounded-none border bg-gradient-to-b text-[0.68rem] font-semibold tracking-[0.24em] uppercase"
+                      className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 w-full rounded-none border bg-gradient-to-b text-[0.68rem] font-semibold tracking-[0.24em] uppercase"
                       size="lg"
                     >
                       Tickets
@@ -179,8 +180,8 @@ export function SiteHeader() {
         </nav>
       </div>
 
-      {/* the shadowed rule beneath */}
-      <div className="via-gold-800/50 h-px bg-gradient-to-r from-transparent to-transparent" />
+      {/* the mossy rule beneath */}
+      <div className="via-moss-600/40 h-px bg-gradient-to-r from-transparent to-transparent" />
     </header>
   )
 }

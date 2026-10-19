@@ -46,11 +46,11 @@ The app runs at <http://localhost:5173>.
 ```
 src/
 ├── components/
-│   ├── layout/       # SiteHeader, BrandMark, Rune, OrnamentRule, EmberField
+│   ├── layout/       # SiteHeader, BrandMark, Canopy, TreeLine, Rune, …
 │   └── ui/          # shadcn/ui components (generated, do not edit by hand)
 ├── config/
 │   ├── navigation.ts # nav items and their runes
-│   └── site.ts       # static site metadata (name, dates, links)
+│   └── site.ts       # site metadata, plus derived days and year
 ├── hooks/
 │   └── use-bands.ts  # loads the lineup from the API
 ├── lib/
@@ -65,10 +65,21 @@ src/
 
 ## Theme
 
-The site uses a hand-built palette in `src/index.css` — `ink` (backgrounds),
-`gold` (accents and gilt), `oxblood`, `patina` and `vellum` (text) — alongside
-the shadcn semantic tokens, which stay intact so the component library keeps
-working. Two typefaces carry the mood:
+The site is an old wood at dusk: canopy, bark and moss, with gold leaf catching
+the last light. The palette lives in `src/index.css` and sits alongside the
+shadcn semantic tokens, which stay intact so the component library keeps
+working. The document is permanently in dark mode (`<html class="dark">`).
+
+| Token                 | Meaning                     |
+| --------------------- | --------------------------- |
+| `--color-canopy-*`    | The dark above the trees    |
+| `--color-moss-*`      | What grows in the clearing  |
+| `--color-fern-*`      | Leaves and fireflies        |
+| `--color-bark-*`      | The ground underfoot        |
+| `--color-gold-*`      | Sunlight through the leaves |
+| `--color-forest-deep` | The far edge of the wood    |
+
+Two typefaces carry the mood:
 
 | Token            | Typeface             | Use                    |
 | ---------------- | -------------------- | ---------------------- |
@@ -77,6 +88,20 @@ working. Two typefaces carry the mood:
 
 ```tsx
 <h1 className="text-gilded font-display tracking-[0.1em] uppercase">…</h1>
+```
+
+### Derived festival details
+
+`src/config/site.ts` holds the dates; the day list, the Roman-numeral year and
+the day count are derived from them, so changing `site.dates` updates
+everywhere:
+
+```ts
+site.dates = { start: '2027-05-27', end: '2027-05-30' }
+
+festivalDays // → Thu 27 May, Fri 28 May, Sat 29 May, Sun 30 May
+festivalYearRoman // → 'MMXXVII'
+festivalTagline // → '4 days. One sacred ground. Pure electronic music.'
 ```
 
 ## Path alias
