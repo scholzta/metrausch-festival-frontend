@@ -89,8 +89,8 @@ separately.
 ```ts
 import { env } from '@/lib/env'
 
-const response = await fetch(`${env.apiUrl}/artists`)
-const artists = await response.json()
+const response = await fetch(`${env.apiUrl}/bands`)
+const { data: bands } = await response.json()
 ```
 
 ## Adding shadcn/ui components

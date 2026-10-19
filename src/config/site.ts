@@ -10,8 +10,8 @@ export const site = {
     country: 'DE',
   },
   dates: {
-    start: '2026-07-24',
-    end: '2026-07-26',
+    start: '2026-07-23',
+    end: '2026-07-25',
   },
   social: {
     instagram: 'https://instagram.com',
