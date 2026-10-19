@@ -1,0 +1,186 @@
+import { useEffect, useState } from 'react'
+import { Menu } from 'lucide-react'
+
+import { Button } from '@/components/ui/button'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet'
+import { site } from '@/config/site'
+import { navigation } from '@/config/navigation'
+import { BrandMark } from './brand-mark'
+import { OrnamentRule } from './ornament-rule'
+import { Rune } from './rune'
+import { RuneDivider } from './rune-divider'
+
+export function SiteHeader() {
+  const [active, setActive] = useState(navigation[0]?.href)
+  const [scrolled, setScrolled] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  return (
+    <header className="sticky top-0 z-50">
+      {/* the gilt rule crowning the lintel */}
+      <div className="via-gold-500/70 h-px bg-gradient-to-r from-transparent to-transparent" />
+
+      <div className="relative">
+        <div
+          className={`absolute inset-0 transition-colors duration-500 ${
+            scrolled
+              ? 'bg-ink-950/95 backdrop-blur-md'
+              : 'bg-ink-950/70 backdrop-blur-sm'
+          }`}
+        />
+        <div className="bg-vellum-grain pointer-events-none absolute inset-0 opacity-[0.035] mix-blend-overlay" />
+
+        <nav
+          aria-label="Primary"
+          className="relative mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-6 lg:px-8"
+        >
+          {/* ── Sigil and wordmark ─────────────────────────────────── */}
+          <a
+            href="#top"
+            className="group focus-visible:outline-gold-400 flex items-center gap-3.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4"
+          >
+            <span className="text-gold-500 group-hover:text-gold-300 relative transition-all duration-500 group-hover:drop-shadow-[0_0_10px_rgba(212,175,55,0.5)]">
+              <BrandMark className="size-9" />
+              <span className="bg-gold-500/0 group-hover:bg-gold-500/25 absolute inset-0 -z-10 rounded-full blur-lg transition-colors duration-500" />
+            </span>
+
+            <span className="flex flex-col leading-none">
+              <span className="text-gilded font-display text-lg font-semibold tracking-[0.22em] uppercase">
+                Metrausch
+              </span>
+              <span className="text-vellum-400/70 mt-1.5 text-[0.58rem] font-medium tracking-[0.42em] uppercase">
+                Festival MMXXVI
+              </span>
+            </span>
+          </a>
+
+          {/* ── The written words ──────────────────────────────────── */}
+          <ul className="hidden items-center lg:flex">
+            {navigation.map((item, index) => (
+              <li key={item.href} className="flex items-center">
+                {index > 0 && (
+                  <RuneDivider className="text-gold-600/60 h-5 w-[9px]" />
+                )}
+                <a
+                  href={item.href}
+                  onClick={() => setActive(item.href)}
+                  aria-current={active === item.href ? 'page' : undefined}
+                  className={`group font-display focus-visible:outline-gold-400 relative px-5 py-2 text-[0.7rem] font-medium tracking-[0.26em] uppercase transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 ${
+                    active === item.href
+                      ? 'text-gold-300 drop-shadow-[0_0_10px_rgba(212,175,55,0.4)]'
+                      : 'text-vellum-300/75 hover:text-gold-300 hover:drop-shadow-[0_0_10px_rgba(212,175,55,0.45)]'
+                  }`}
+                >
+                  {item.label}
+                  <span
+                    className={`bg-gold-400 absolute -bottom-0.5 left-1/2 size-1 -translate-x-1/2 rotate-45 transition-all duration-300 ${
+                      active === item.href
+                        ? 'scale-100 opacity-100'
+                        : 'scale-0 opacity-0 group-hover:scale-100 group-hover:opacity-70'
+                    }`}
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          {/* ── The summons and the menu ───────────────────────────── */}
+          <div className="flex items-center gap-3">
+            <Button
+              className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-ink-950 hover:from-gold-200 hover:to-gold-600 hidden rounded-none border bg-gradient-to-b text-[0.68rem] font-semibold tracking-[0.24em] uppercase shadow-[0_0_20px_rgba(212,175,55,0.25)] transition-all duration-300 hover:shadow-[0_0_28px_rgba(212,175,55,0.45)] sm:inline-flex"
+              size="lg"
+            >
+              Tickets
+            </Button>
+
+            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label="Open the menu"
+                  className="border-gold-700/50 bg-ink-900/60 text-gold-400 hover:border-gold-500 hover:bg-ink-800 hover:text-gold-200 rounded-none lg:hidden"
+                >
+                  <Menu className="size-5" />
+                </Button>
+              </SheetTrigger>
+
+              <SheetContent
+                side="right"
+                className="border-gold-700/40 bg-ink-950/98 w-[19rem] gap-0 border-l p-0 backdrop-blur-xl sm:max-w-[19rem]"
+              >
+                <div className="bg-vellum-grain pointer-events-none absolute inset-0 opacity-[0.04] mix-blend-overlay" />
+
+                <div className="relative flex h-full flex-col">
+                  <div className="flex flex-col items-center gap-3 px-8 pt-10 pb-7 text-center">
+                    <BrandMark className="text-gold-500 size-12" />
+                    <SheetTitle className="text-gilded font-display text-base tracking-[0.24em] uppercase">
+                      {site.name}
+                    </SheetTitle>
+                    <SheetDescription className="text-vellum-400/70 text-[0.6rem] tracking-[0.36em] uppercase">
+                      Choose thy gate
+                    </SheetDescription>
+                    <OrnamentRule className="text-gold-600/70 mt-1 h-3 w-40" />
+                  </div>
+
+                  <ul className="relative flex flex-col px-4">
+                    {navigation.map((item, index) => (
+                      <li key={item.href}>
+                        <a
+                          href={item.href}
+                          onClick={() => {
+                            setActive(item.href)
+                            setMenuOpen(false)
+                          }}
+                          className={`border-ink-700/70 font-display flex items-baseline gap-4 border-b px-4 py-4 text-sm tracking-[0.2em] uppercase transition-colors duration-300 ${
+                            active === item.href
+                              ? 'text-gold-300'
+                              : 'text-vellum-300/80 hover:text-gold-300'
+                          }`}
+                        >
+                          <span className="text-gold-600/80 flex w-4 justify-center">
+                            <Rune name={item.rune} className="h-4 w-3" />
+                          </span>
+                          {item.label}
+                        </a>
+                        {index === navigation.length - 1 && (
+                          <OrnamentRule className="text-gold-700/50 mt-6 h-3 w-full" />
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="relative mt-auto px-8 pt-8 pb-10">
+                    <Button
+                      onClick={() => setMenuOpen(false)}
+                      className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-ink-950 w-full rounded-none border bg-gradient-to-b text-[0.68rem] font-semibold tracking-[0.24em] uppercase"
+                      size="lg"
+                    >
+                      Tickets
+                    </Button>
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
+        </nav>
+      </div>
+
+      {/* the shadowed rule beneath */}
+      <div className="via-gold-800/50 h-px bg-gradient-to-r from-transparent to-transparent" />
+    </header>
+  )
+}

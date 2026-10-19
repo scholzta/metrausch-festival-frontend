@@ -46,16 +46,37 @@ The app runs at <http://localhost:5173>.
 ```
 src/
 ├── components/
+│   ├── layout/       # SiteHeader, BrandMark, Rune, OrnamentRule, EmberField
 │   └── ui/          # shadcn/ui components (generated, do not edit by hand)
 ├── config/
-│   └── site.ts      # static site metadata (name, dates, links)
+│   ├── navigation.ts # nav items and their runes
+│   └── site.ts       # static site metadata (name, dates, links)
+├── hooks/
+│   └── use-bands.ts  # loads the lineup from the API
 ├── lib/
-│   ├── env.ts       # typed access to VITE_* environment variables
-│   └── utils.ts     # `cn()` class-name helper
+│   ├── api.ts        # typed API client
+│   ├── env.ts        # typed access to VITE_* environment variables
+│   └── utils.ts      # `cn()` class-name helper
 ├── App.tsx
-├── index.css        # Tailwind + shadcn theme tokens
+├── index.css        # Tailwind + shadcn theme tokens, Metrausch palette
 ├── main.tsx
 └── vite-env.d.ts    # ImportMetaEnv typing
+```
+
+## Theme
+
+The site uses a hand-built palette in `src/index.css` — `ink` (backgrounds),
+`gold` (accents and gilt), `oxblood`, `patina` and `vellum` (text) — alongside
+the shadcn semantic tokens, which stay intact so the component library keeps
+working. Two typefaces carry the mood:
+
+| Token            | Typeface             | Use                    |
+| ---------------- | -------------------- | ---------------------- |
+| `--font-display` | Cinzel Variable      | Headings, nav, buttons |
+| `--font-body`    | EB Garamond Variable | Body copy              |
+
+```tsx
+<h1 className="text-gilded font-display tracking-[0.1em] uppercase">…</h1>
 ```
 
 ## Path alias
@@ -92,6 +113,10 @@ import { env } from '@/lib/env'
 const response = await fetch(`${env.apiUrl}/bands`)
 const { data: bands } = await response.json()
 ```
+
+`src/lib/api.ts` wraps this in a typed client (`apiFetch`) that throws
+`ApiError` with the backend's error code and message, and
+`src/hooks/use-bands.ts` shows the loading/error/data pattern.
 
 ## Adding shadcn/ui components
 
