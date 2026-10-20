@@ -18,6 +18,8 @@ import RegisterPage from '@/pages/register-page.tsx'
 import SchedulePage from '@/pages/schedule-page.tsx'
 import StagesPage from '@/pages/stages-page.tsx'
 import TimetablePage from '@/pages/timetable-page.tsx'
+import TicketsAdminPage from '@/pages/tickets-admin-page.tsx'
+import TicketsPage from '@/pages/tickets-page.tsx'
 
 export const router = createBrowserRouter([
   {
@@ -28,6 +30,7 @@ export const router = createBrowserRouter([
       { path: 'timetable', element: <TimetablePage /> },
       { path: 'stages', element: <StagesPage /> },
       { path: 'merch', element: <MerchPage /> },
+      { path: 'tickets', element: <TicketsPage /> },
       { path: 'grimoire', element: <GrimoirePage /> },
 
       { path: 'login', element: <LoginPage /> },
@@ -71,6 +74,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireRole roles={['MODERATOR', 'ADMIN']}>
             <MerchAdminPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: 'moderation/tickets',
+        element: (
+          <RequireRole roles={['MODERATOR', 'ADMIN']}>
+            <TicketsAdminPage />
           </RequireRole>
         ),
       },

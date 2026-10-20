@@ -108,6 +108,12 @@ export function UserMenu() {
             >
               <Link to="/moderation/merch">The stall</Link>
             </DropdownMenuItem>
+            <DropdownMenuItem
+              asChild
+              className="font-display text-[0.68rem] tracking-[0.2em] uppercase"
+            >
+              <Link to="/moderation/tickets">The gate</Link>
+            </DropdownMenuItem>
           </>
         )}
 

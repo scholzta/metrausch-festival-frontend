@@ -11,7 +11,8 @@ export interface NavItem {
 export const navigation: NavItem[] = [
   { label: 'Lineup', to: '/lineup', rune: 'laguz' },
   { label: 'Timetable', to: '/timetable', rune: 'tiwaz' },
-  { label: 'Stages', to: '/stages', rune: 'jera' },
-  { label: 'Merch', to: '/merch', rune: 'mannaz' },
-  { label: 'Grimoire', to: '/grimoire', rune: 'ingwaz' },
+  { label: 'Tickets', to: '/tickets', rune: 'jera' },
+  { label: 'Stages', to: '/stages', rune: 'mannaz' },
+  { label: 'Merch', to: '/merch', rune: 'ingwaz' },
+  { label: 'Grimoire', to: '/grimoire', rune: 'wunjo' },
 ]

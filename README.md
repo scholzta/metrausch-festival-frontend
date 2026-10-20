@@ -48,6 +48,8 @@ The site is a single-page app with real routes, handled by React Router 8.
 | `/moderation/programme` | `programme-page`     | moderators and admins          |
 | `/moderation/schedule`  | `schedule-page`      | moderators and admins          |
 | `/moderation/merch`     | `merch-admin-page`   | moderators and admins          |
+| `/moderation/tickets`   | `tickets-admin-page` | moderators and admins          |
+| `/moderation/tickets`   | `tickets-admin-page` | moderators and admins          |
 | `/admin`                | `admin-page`         | admins only                    |
 | `/auth/callback`        | `auth-callback-page` | the return from Google sign-in |
 | anything else           | `not-found-page`     | — (404)                        |
@@ -144,6 +146,26 @@ marks it collected.
 `/moderation/merch` is where staff add wares — name, price, picture, and the
 sizes and colours as comma-separated lists — change them, and take down the
 ones that are gone.
+
+### Tickets
+
+`/tickets` is the ticket shop, and it is two steps, because a ticket is for
+a person and not for a wallet.
+
+**First, buy.** Each kind of ticket is on sale with its price and the days it
+covers. Buying one writes down a ticket with a code, but nobody is named on it
+yet.
+
+**Then, say who for.** Every ticket you have needs the name and the birthdate
+of the guest who will use it. Until that is filled in, the ticket shows as
+needing a name, and the gate will refuse it.
+
+A guest who is under the minimum age is flagged, so the staff know to ask for
+identification.
+
+`/moderation/tickets` is where staff add the kinds of ticket — a name, a
+price and the days it covers — and work the gate: look a ticket up by its
+code, or hand one over from the list.
 
 ## Scripts
 

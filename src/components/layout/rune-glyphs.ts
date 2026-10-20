@@ -13,6 +13,8 @@ export const runeGlyphs = {
   mannaz: 'M2.5 19V5l3.5 6 3.5-6v14M2.5 14h7',
   /** Ingwaz — the gem. */
   ingwaz: 'M6 3 9.5 12 6 21 2.5 12Z',
+  /** Wunjo — the banner. */
+  wunjo: 'M4 3h8v7l-4 3-4-3V3ZM4 14v7',
 } as const
 
 export type RuneName = keyof typeof runeGlyphs
