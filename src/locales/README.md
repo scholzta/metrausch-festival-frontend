@@ -53,3 +53,8 @@ Used as `t('stages.entryCount', { count: places.length })`.
 Names of bands, activities and wares, ticket kinds, sizes, colours, email
 addresses and ticket codes are not in these files. They are written by the
 staff and are shown as they are, in whatever language they were typed in.
+
+The _descriptions_ of bands and wares, and the questions and answers of the
+FAQ, are different: the staff may write those in more than one language, in
+the tools. Those translations are kept in the database, not here, and are
+shown when the site is in that language.
