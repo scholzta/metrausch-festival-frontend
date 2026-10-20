@@ -33,15 +33,21 @@ The app runs at <http://localhost:5173>.
 The site is a single-page app with real routes, handled by React Router 8.
 `src/router.tsx` holds the route table.
 
-| Path          | Page             | Data             |
-| ------------- | ---------------- | ---------------- |
-| `/`           | `home-page`      | `/api/bands`     |
-| `/lineup`     | `lineup-page`    | `/api/bands`     |
-| `/timetable`  | `timetable-page` | `/api/timetable` |
-| `/stages`     | `stages-page`    | `/api/locations` |
-| `/merch`      | `merch-page`     | `/api/merch`     |
-| `/grimoire`   | `grimoire-page`  | — (static)       |
-| anything else | `not-found-page` | — (404)          |
+| Path             | Page                 | Data                           |
+| ---------------- | -------------------- | ------------------------------ |
+| `/`              | `home-page`          | `/api/bands`                   |
+| `/lineup`        | `lineup-page`        | `/api/bands`                   |
+| `/timetable`     | `timetable-page`     | `/api/timetable`               |
+| `/stages`        | `stages-page`        | `/api/locations`               |
+| `/merch`         | `merch-page`         | `/api/merch`                   |
+| `/grimoire`      | `grimoire-page`      | — (static)                     |
+| `/login`         | `login-page`         | `/api/auth/login`              |
+| `/register`      | `register-page`      | `/api/auth/register`           |
+| `/account`       | `account-page`       | any signed-in user             |
+| `/moderation`    | `moderation-page`    | moderators and admins          |
+| `/admin`         | `admin-page`         | admins only                    |
+| `/auth/callback` | `auth-callback-page` | the return from Google sign-in |
+| anything else    | `not-found-page`     | — (404)                        |
 
 Every page lives in `src/pages/`, and `RootLayout` wraps them all in the
 header and footer. The header's active link comes from React Router's
@@ -51,6 +57,43 @@ header and footer. The header's active link comes from React Router's
 > `index.html` for unknown paths, or a hard refresh on `/lineup` will 404.
 > `vite preview` already does this. For nginx:
 > `try_files $uri $uri/ /index.html;`
+
+## Authentication
+
+`src/context/auth-context.tsx` holds the signed-in user and wraps the router
+in `main.tsx`. Read it with the `useAuth()` hook:
+
+```tsx
+const { user, loading, login, logout, hasRole, isStaff } = useAuth()
+
+if (!user) return null
+if (hasRole('ADMIN')) { … }
+```
+
+The session token is kept in `localStorage` and sent as an
+`Authorization: Bearer` header by `src/lib/api.ts`. The token store lives in
+its own module (`src/lib/token.ts`) so the API client and the auth module do
+not import each other.
+
+`RequireRole` guards a route behind a session, and optionally behind a role:
+
+```tsx
+{
+  path: 'admin',
+  element: (
+    <RequireRole roles={['ADMIN']}>
+      <AdminPage />
+    </RequireRole>
+  ),
+}
+```
+
+It sends a visitor without a session to `/login`, remembering where they were
+going, and to `/account` when their role is not enough.
+
+Sign-in works with an email and password, and with Google. The Google button
+only appears when the server has been given credentials — see the backend
+README.
 
 ## Scripts
 

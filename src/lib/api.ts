@@ -1,4 +1,5 @@
 import { env } from './env.ts'
+import { readToken } from './token.ts'
 
 export class ApiError extends Error {
   readonly status: number
@@ -24,10 +25,13 @@ export async function apiFetch<T>(
   path: string,
   init?: RequestInit,
 ): Promise<T> {
+  const token = readToken()
+
   const response = await fetch(`${env.apiUrl}${path}`, {
     ...init,
     headers: {
       Accept: 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...init?.headers,
     },
   })

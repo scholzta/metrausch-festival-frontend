@@ -1,11 +1,18 @@
 import { createBrowserRouter } from 'react-router'
 
-import { RootLayout } from '@/components/layout/root-layout'
+import { RequireRole } from '@/components/auth/require-role.tsx'
+import { RootLayout } from '@/components/layout/root-layout.tsx'
+import AccountPage from '@/pages/account-page.tsx'
+import AdminPage from '@/pages/admin-page.tsx'
+import AuthCallbackPage from '@/pages/auth-callback-page.tsx'
 import GrimoirePage from '@/pages/grimoire-page.tsx'
 import HomePage from '@/pages/home-page.tsx'
 import LineupPage from '@/pages/lineup-page.tsx'
+import LoginPage from '@/pages/login-page.tsx'
 import MerchPage from '@/pages/merch-page.tsx'
+import ModerationPage from '@/pages/moderation-page.tsx'
 import NotFoundPage from '@/pages/not-found-page.tsx'
+import RegisterPage from '@/pages/register-page.tsx'
 import StagesPage from '@/pages/stages-page.tsx'
 import TimetablePage from '@/pages/timetable-page.tsx'
 
@@ -19,6 +26,36 @@ export const router = createBrowserRouter([
       { path: 'stages', element: <StagesPage /> },
       { path: 'merch', element: <MerchPage /> },
       { path: 'grimoire', element: <GrimoirePage /> },
+
+      { path: 'login', element: <LoginPage /> },
+      { path: 'register', element: <RegisterPage /> },
+      { path: 'auth/callback', element: <AuthCallbackPage /> },
+
+      {
+        path: 'account',
+        element: (
+          <RequireRole>
+            <AccountPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: 'moderation',
+        element: (
+          <RequireRole roles={['MODERATOR', 'ADMIN']}>
+            <ModerationPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: 'admin',
+        element: (
+          <RequireRole roles={['ADMIN']}>
+            <AdminPage />
+          </RequireRole>
+        ),
+      },
+
       { path: '*', element: <NotFoundPage /> },
     ],
   },

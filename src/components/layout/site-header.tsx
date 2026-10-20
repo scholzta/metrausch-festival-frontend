@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/sheet'
 import { site, festivalYearRoman } from '@/config/site'
 import { navigation } from '@/config/navigation'
+import { UserMenu } from '@/components/auth/user-menu'
 import { BranchDivider } from './branch-divider'
 import { BrandMark } from './brand-mark'
 import { Canopy } from './canopy'
@@ -105,6 +106,8 @@ export function SiteHeader() {
 
           {/* ── The summons and the menu ───────────────────────────── */}
           <div className="flex items-center gap-3">
+            <UserMenu />
+
             <Button
               className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 hover:from-gold-200 hover:to-gold-600 hidden rounded-none border bg-gradient-to-b text-[0.68rem] font-semibold tracking-[0.24em] uppercase shadow-[0_0_20px_rgba(212,175,55,0.25)] transition-all duration-300 hover:shadow-[0_0_28px_rgba(212,175,55,0.45)] sm:inline-flex"
               size="lg"

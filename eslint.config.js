@@ -42,6 +42,13 @@ export default tseslint.config(
     },
   },
   {
+    // Context files export both a provider component and a hook that reads it.
+    files: ['src/context/**/*.{ts,tsx}'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+    },
+  },
+  {
     ignores: ['dist', 'coverage', 'node_modules'],
     files: ['**/*.{ts,tsx,js,cjs,mjs,jsx}'],
     extends: [prettier],
