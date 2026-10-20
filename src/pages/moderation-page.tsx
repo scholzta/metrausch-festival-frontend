@@ -136,6 +136,13 @@ export default function ModerationPage() {
               </Button>
               <Button
                 asChild
+                variant="outline"
+                className="border-moss-600/70 bg-canopy-950/60 font-display text-vellum-200 hover:border-moss-400 hover:bg-canopy-800 hover:text-gold-200 rounded-none text-[0.68rem] tracking-[0.24em] uppercase"
+              >
+                <Link to="/moderation/schedule">Set a time and a place</Link>
+              </Button>
+              <Button
+                asChild
                 variant="ghost"
                 className="text-vellum-400/70 hover:text-gold-300 font-display rounded-none text-[0.62rem] tracking-[0.24em] uppercase"
               >

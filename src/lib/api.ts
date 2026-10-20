@@ -86,3 +86,19 @@ export interface ListResponse<T> {
   data: T[]
   meta: { total: number; limit: number; offset: number }
 }
+
+/**
+ * Turns the address of an image into one the browser can fetch. A path
+ * stored by the backend, such as "/uploads/ab12.png", is relative to the
+ * API, not to the page, so it is resolved against the API's address.
+ */
+export function resolveImageUrl(url: string | null | undefined): string | null {
+  if (!url) return null
+  if (/^https?:\/\//i.test(url)) return url
+
+  const origin = env.apiUrl.startsWith('http')
+    ? env.apiUrl.replace(/\/api\/?$/, '')
+    : ''
+
+  return `${origin}${url.startsWith('/') ? url : `/${url}`}`
+}

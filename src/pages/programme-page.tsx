@@ -13,20 +13,10 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
+import { ImagePicker } from '@/components/auth/image-picker'
 import { PageHeader } from '@/components/layout/page-header'
-import { useApi } from '@/hooks/use-api.ts'
 import { ApiError } from '@/lib/api.ts'
-import {
-  createActivity,
-  createBand,
-  createSlot,
-  LOCATION_NAMES,
-  type LocationType,
-  type ProgrammeOptions,
-} from '@/lib/programme.ts'
-import { festivalDays } from '@/config/site.ts'
-
-type Tab = 'band' | 'activity' | 'slot'
+import { createActivity, createBand } from '@/lib/programme.ts'
 
 const fieldClass =
   'border-canopy-700/70 bg-canopy-950/60 text-vellum-100 placeholder:text-vellum-400/40 focus-visible:border-moss-500 focus-visible:ring-moss-500/30 h-11 rounded-none'
@@ -35,12 +25,9 @@ const labelClass =
   'font-display text-vellum-300 text-[0.68rem] tracking-[0.22em] uppercase'
 
 export default function ProgrammePage() {
-  const [tab, setTab] = useState<Tab>('band')
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-
-  const options = useApi<{ data: ProgrammeOptions }>('/staff/options')
 
   async function run<T>(
     action: () => Promise<T>,
@@ -53,8 +40,6 @@ export default function ProgrammePage() {
     try {
       const result = await action()
       setNotice(message(result))
-      // The list of acts has changed, so pull it again.
-      options.reload()
     } catch (caught) {
       setError(
         caught instanceof ApiError
@@ -72,7 +57,7 @@ export default function ProgrammePage() {
         <PageHeader
           eyebrow="The Programme"
           title="Add to the bill"
-          note="Put an act on the line-up, add something to do, or set a time and a place."
+          note="Put an act on the line-up, or add something to do while they are here."
         />
 
         {notice && (
@@ -93,7 +78,7 @@ export default function ProgrammePage() {
           </p>
         )}
 
-        <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>
+        <Tabs defaultValue="band">
           <TabsList className="border-canopy-700/70 bg-canopy-900/60 mt-10 h-auto w-full rounded-none p-1">
             <TabsTrigger
               value="band"
@@ -107,17 +92,12 @@ export default function ProgrammePage() {
             >
               Something to do
             </TabsTrigger>
-            <TabsTrigger
-              value="slot"
-              className="font-display flex-1 rounded-none text-[0.66rem] tracking-[0.2em] uppercase"
-            >
-              A time and a place
-            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="band" className="mt-6">
             <BandForm
               busy={busy}
+              onError={setError}
               onSubmit={(input) =>
                 run(
                   () => createBand(input),
@@ -130,6 +110,7 @@ export default function ProgrammePage() {
           <TabsContent value="activity" className="mt-6">
             <ActivityForm
               busy={busy}
+              onError={setError}
               onSubmit={(input) =>
                 run(
                   () => createActivity(input),
@@ -139,35 +120,24 @@ export default function ProgrammePage() {
               }
             />
           </TabsContent>
-
-          <TabsContent value="slot" className="mt-6">
-            <SlotForm
-              busy={busy}
-              options={options.data?.data}
-              loading={options.loading}
-              onSubmit={(input) =>
-                run(
-                  () => createSlot(input),
-                  (slot) => {
-                    const what = slot.band?.name ?? slot.activity?.title
-                    return `${what} is set for ${formatSlot(slot.startTime)} at ${LOCATION_NAMES[slot.location]}.`
-                  },
-                )
-              }
-            />
-          </TabsContent>
         </Tabs>
 
-        <p className="text-vellum-400/60 mt-10 text-center text-sm italic">
-          Changes show on the site straight away.{' '}
-          <Link
-            to="/lineup"
-            className="text-gold-400 underline-offset-4 hover:underline"
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <Button
+            asChild
+            variant="outline"
+            className="border-moss-600/70 bg-canopy-900/50 font-display text-vellum-200 hover:border-moss-400 hover:bg-canopy-800 hover:text-gold-200 rounded-none text-[0.68rem] tracking-[0.24em] uppercase"
           >
-            See the line-up
-          </Link>
-          .
-        </p>
+            <Link to="/moderation/schedule">Set a time and a place</Link>
+          </Button>
+          <Button
+            asChild
+            variant="ghost"
+            className="text-vellum-400/70 hover:text-gold-300 font-display rounded-none text-[0.62rem] tracking-[0.24em] uppercase"
+          >
+            <Link to="/lineup">See the line-up</Link>
+          </Button>
+        </div>
       </div>
     </section>
   )
@@ -175,13 +145,16 @@ export default function ProgrammePage() {
 
 function BandForm({
   busy,
+  onError,
   onSubmit,
 }: {
   busy: boolean
+  onError: (message: string) => void
   onSubmit: (input: {
     name: string
     genre: string
     description?: string
+    imageUrl?: string
     spotifyUrl?: string
     bandcampUrl?: string
     websiteUrl?: string
@@ -191,6 +164,7 @@ function BandForm({
     name: '',
     genre: '',
     description: '',
+    imageUrl: '',
     spotifyUrl: '',
     bandcampUrl: '',
     websiteUrl: '',
@@ -217,6 +191,7 @@ function BandForm({
               name: form.name,
               genre: form.genre,
               description: form.description || undefined,
+              imageUrl: form.imageUrl || undefined,
               spotifyUrl: form.spotifyUrl || undefined,
               bandcampUrl: form.bandcampUrl || undefined,
               websiteUrl: form.websiteUrl || undefined,
@@ -224,6 +199,13 @@ function BandForm({
           }}
           className="space-y-5"
         >
+          <ImagePicker
+            id="band-image"
+            value={form.imageUrl}
+            onChange={set('imageUrl')}
+            onError={onError}
+          />
+
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Name" id="band-name">
               <Input
@@ -304,19 +286,23 @@ function BandForm({
 
 function ActivityForm({
   busy,
+  onError,
   onSubmit,
 }: {
   busy: boolean
+  onError: (message: string) => void
   onSubmit: (input: {
     title: string
     category?: string
     description?: string
+    imageUrl?: string
   }) => void
 }) {
   const [form, setForm] = useState({
     title: '',
     category: '',
     description: '',
+    imageUrl: '',
   })
 
   return (
@@ -337,10 +323,20 @@ function ActivityForm({
               title: form.title,
               category: form.category || undefined,
               description: form.description || undefined,
+              imageUrl: form.imageUrl || undefined,
             })
           }}
           className="space-y-5"
         >
+          <ImagePicker
+            id="activity-image"
+            value={form.imageUrl}
+            onChange={(imageUrl) =>
+              setForm((current) => ({ ...current, imageUrl }))
+            }
+            onError={onError}
+          />
+
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Title" id="activity-title">
               <Input
@@ -391,181 +387,6 @@ function ActivityForm({
   )
 }
 
-function SlotForm({
-  busy,
-  options,
-  loading,
-  onSubmit,
-}: {
-  busy: boolean
-  options: ProgrammeOptions | undefined
-  loading: boolean
-  onSubmit: (input: {
-    eventType: 'BAND' | 'ACTIVITY'
-    location: LocationType
-    startTime: string
-    endTime: string
-    bandId?: string
-    activityId?: string
-  }) => void
-}) {
-  const [eventType, setEventType] = useState<'BAND' | 'ACTIVITY'>('BAND')
-  const [bandId, setBandId] = useState('')
-  const [activityId, setActivityId] = useState('')
-  const [location, setLocation] = useState<LocationType>('MAIN_STAGE')
-  const [date, setDate] = useState(festivalDays[0]?.iso ?? '')
-  const [startTime, setStartTime] = useState('20:00')
-  const [endTime, setEndTime] = useState('21:30')
-
-  const days = festivalDays
-
-  return (
-    <Card className="border-canopy-700/70 bg-canopy-900/50 rounded-none">
-      <CardHeader>
-        <CardTitle className="font-display text-vellum-100 text-lg tracking-[0.14em] uppercase">
-          A time and a place
-        </CardTitle>
-        <CardDescription className="text-vellum-400/70">
-          Put something on one of the four stages.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form
-          onSubmit={(event) => {
-            event.preventDefault()
-            onSubmit({
-              eventType,
-              location,
-              ...slotTimes(date, startTime, endTime),
-              ...(eventType === 'BAND' ? { bandId } : { activityId }),
-            })
-          }}
-          className="space-y-5"
-        >
-          <Field label="What is it" id="slot-type">
-            <div className="flex gap-2">
-              {(['BAND', 'ACTIVITY'] as const).map((type) => (
-                <button
-                  key={type}
-                  type="button"
-                  onClick={() => setEventType(type)}
-                  aria-pressed={eventType === type}
-                  className={`font-display flex-1 rounded-none border px-4 py-3 text-[0.64rem] tracking-[0.2em] uppercase transition-colors ${
-                    eventType === type
-                      ? 'border-moss-400/70 bg-moss-500/15 text-moss-300'
-                      : 'border-canopy-700/70 text-vellum-400/70 hover:border-moss-600 hover:text-moss-300'
-                  }`}
-                >
-                  {type === 'BAND' ? 'An act' : 'Something to do'}
-                </button>
-              ))}
-            </div>
-          </Field>
-
-          {eventType === 'BAND' ? (
-            <Field label="Which act" id="slot-band">
-              <select
-                id="slot-band"
-                required
-                value={bandId}
-                onChange={(event) => setBandId(event.target.value)}
-                className="border-canopy-700/70 bg-canopy-950/60 text-vellum-200 focus-visible:border-moss-500 font-display h-11 w-full rounded-none border px-3 text-[0.68rem] tracking-[0.18em] uppercase"
-              >
-                <option value="">
-                  {loading ? 'Looking…' : 'Choose an act'}
-                </option>
-                {(options?.bands ?? []).map((band) => (
-                  <option key={band.id} value={band.id}>
-                    {band.name} — {band.genre}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          ) : (
-            <Field label="Which activity" id="slot-activity">
-              <select
-                id="slot-activity"
-                required
-                value={activityId}
-                onChange={(event) => setActivityId(event.target.value)}
-                className="border-canopy-700/70 bg-canopy-950/60 text-vellum-200 focus-visible:border-moss-500 font-display h-11 w-full rounded-none border px-3 text-[0.68rem] tracking-[0.18em] uppercase"
-              >
-                <option value="">
-                  {loading ? 'Looking…' : 'Choose an activity'}
-                </option>
-                {(options?.activities ?? []).map((activity) => (
-                  <option key={activity.id} value={activity.id}>
-                    {activity.title}
-                    {activity.category ? ` — ${activity.category}` : ''}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          )}
-
-          <Field label="Where" id="slot-location">
-            <select
-              id="slot-location"
-              value={location}
-              onChange={(event) =>
-                setLocation(event.target.value as LocationType)
-              }
-              className="border-canopy-700/70 bg-canopy-950/60 text-vellum-200 focus-visible:border-moss-500 font-display h-11 w-full rounded-none border px-3 text-[0.68rem] tracking-[0.18em] uppercase"
-            >
-              {(Object.keys(LOCATION_NAMES) as LocationType[]).map((name) => (
-                <option key={name} value={name}>
-                  {LOCATION_NAMES[name]}
-                </option>
-              ))}
-            </select>
-          </Field>
-
-          <div className="grid gap-5 sm:grid-cols-3">
-            <Field label="Day" id="slot-date">
-              <select
-                id="slot-date"
-                value={date}
-                onChange={(event) => setDate(event.target.value)}
-                className="border-canopy-700/70 bg-canopy-950/60 text-vellum-200 focus-visible:border-moss-500 font-display h-11 w-full rounded-none border px-3 text-[0.68rem] tracking-[0.18em] uppercase"
-              >
-                {days.map((day) => (
-                  <option key={day.iso} value={day.iso}>
-                    {day.day} {day.date}
-                  </option>
-                ))}
-              </select>
-            </Field>
-
-            <Field label="From" id="slot-start">
-              <Input
-                id="slot-start"
-                type="time"
-                required
-                value={startTime}
-                onChange={(event) => setStartTime(event.target.value)}
-                className={fieldClass}
-              />
-            </Field>
-
-            <Field label="Until" id="slot-end">
-              <Input
-                id="slot-end"
-                type="time"
-                required
-                value={endTime}
-                onChange={(event) => setEndTime(event.target.value)}
-                className={fieldClass}
-              />
-            </Field>
-          </div>
-
-          <SubmitButton busy={busy}>Set it down</SubmitButton>
-        </form>
-      </CardContent>
-    </Card>
-  )
-}
-
 function Field({
   label,
   id,
@@ -602,30 +423,4 @@ function SubmitButton({
       {busy ? 'Writing…' : children}
     </Button>
   )
-}
-
-function formatSlot(iso: string) {
-  return new Date(iso).toLocaleTimeString('en-GB', {
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone: 'UTC',
-  })
-}
-
-/**
- * The start and end of a set. A set that ends earlier than it starts has
- * run past midnight, so it finishes the next morning.
- */
-function slotTimes(date: string, startTime: string, endTime: string) {
-  const start = new Date(`${date}T${startTime}:00.000Z`)
-  let end = new Date(`${date}T${endTime}:00.000Z`)
-
-  if (end.getTime() <= start.getTime()) {
-    end = new Date(end.getTime() + 24 * 60 * 60 * 1000)
-  }
-
-  return {
-    startTime: start.toISOString(),
-    endTime: end.toISOString(),
-  }
 }

@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageHeader } from '@/components/layout/page-header'
 import { useBands } from '@/hooks/use-bands.ts'
+import { resolveImageUrl } from '@/lib/api.ts'
 
 export default function LineupPage() {
   const { bands, total, loading, error } = useBands()
@@ -108,7 +109,19 @@ export default function LineupPage() {
                 key={band.id}
                 className="group border-canopy-700/70 bg-canopy-900/50 hover:border-moss-500/70 relative overflow-hidden rounded-none transition-colors duration-300"
               >
-                <span className="via-moss-400/70 absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                <span className="via-moss-400/70 absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+
+                {band.imageUrl && (
+                  <div className="bg-canopy-950/60 aspect-[16/9] overflow-hidden">
+                    <img
+                      src={resolveImageUrl(band.imageUrl) ?? undefined}
+                      alt=""
+                      loading="lazy"
+                      className="size-full object-cover opacity-85 transition-all duration-500 group-hover:scale-105 group-hover:opacity-100"
+                    />
+                  </div>
+                )}
+
                 <CardHeader>
                   <div className="flex items-start justify-between gap-3">
                     <CardTitle className="font-display text-vellum-100 text-lg tracking-[0.14em] uppercase">

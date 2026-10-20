@@ -46,6 +46,7 @@ The site is a single-page app with real routes, handled by React Router 8.
 | `/account`              | `account-page`       | any signed-in user             |
 | `/moderation`           | `moderation-page`    | moderators and admins          |
 | `/moderation/programme` | `programme-page`     | moderators and admins          |
+| `/moderation/schedule`  | `schedule-page`      | moderators and admins          |
 | `/admin`                | `admin-page`         | admins only                    |
 | `/auth/callback`        | `auth-callback-page` | the return from Google sign-in |
 | anything else           | `not-found-page`     | — (404)                        |
@@ -98,16 +99,23 @@ README.
 
 ### Adding to the bill
 
-Moderators and admins have a page for building the programme:
-`/moderation/programme`, reached from "The gate" in the user menu.
+Moderators and admins have two pages for building the programme, reached from
+"The gate" in the user menu.
 
-It has three parts:
+**`/moderation/programme`** — put something on the bill:
 
 - **An act** — a new band. Name and genre are all that is needed; links and
   a description can be added.
 - **Something to do** — an activity such as a workshop or a market.
-- **A time and a place** — scheduling either of the above on one of the four
-  stages, on one of the festival days.
+
+Both forms take a picture, either by uploading a file or by giving the
+address of one that is already online. Uploads go to
+`POST /api/staff/uploads`, which answers with the path of the stored file.
+In development the Vite dev server proxies `/uploads` to the API as well as
+`/api`, so a picture stored by the backend is found at the same address.
+
+**`/moderation/schedule`** — a time and a place. Pick an act or an activity,
+one of the four stages, a day, and a start and end time.
 
 The day list comes from `site.dates`, so the form can only offer days the
 festival actually runs. A set that ends earlier than it starts is taken to

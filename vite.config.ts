@@ -24,6 +24,11 @@ export default defineConfig(({ mode }) => {
           target: backendUrl,
           changeOrigin: true,
         },
+        // Images uploaded for bands and activities are served by the API.
+        '/uploads': {
+          target: backendUrl,
+          changeOrigin: true,
+        },
       },
     },
   }

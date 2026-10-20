@@ -14,12 +14,14 @@ export interface BandOption {
   id: string
   name: string
   genre: string
+  imageUrl: string | null
 }
 
 export interface ActivityOption {
   id: string
   title: string
   category: string | null
+  imageUrl: string | null
 }
 
 export interface ProgrammeOptions {
@@ -31,12 +33,14 @@ export interface CreatedBand {
   id: string
   name: string
   genre: string
+  imageUrl: string | null
 }
 
 export interface CreatedActivity {
   id: string
   title: string
   category: string | null
+  imageUrl: string | null
 }
 
 export interface CreatedSlot {
