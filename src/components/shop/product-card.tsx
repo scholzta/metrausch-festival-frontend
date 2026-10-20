@@ -96,10 +96,23 @@ export function ProductCard({ item }: { item: MerchItem }) {
             })
           }
           disabled={!ready}
-          className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 disabled:border-canopy-700 disabled:from-canopy-800 disabled:to-canopy-800 disabled:text-vellum-400/50 mt-auto w-full rounded-none border bg-gradient-to-b text-[0.66rem] font-semibold tracking-[0.24em] uppercase"
+          className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 disabled:border-moss-700/70 disabled:from-canopy-800/70 disabled:to-canopy-800/70 disabled:text-gold-300/90 mt-auto w-full rounded-none border bg-gradient-to-b text-[0.66rem] font-semibold tracking-[0.24em] uppercase disabled:border-dashed disabled:opacity-100 disabled:shadow-none"
         >
-          {ready ? 'Add to the basket' : 'Choose an option'}
+          Add to the basket
         </Button>
+
+        <p
+          role="status"
+          className="text-moss-300/70 min-h-4 pt-2 text-center text-[0.68rem] italic"
+        >
+          {!ready &&
+            `Choose ${[
+              needsSize ? 'a size' : null,
+              needsColor ? 'a colour' : null,
+            ]
+              .filter(Boolean)
+              .join(' and ')} first.`}
+        </p>
       </CardContent>
     </Card>
   )
