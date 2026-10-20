@@ -4,17 +4,39 @@ import { readToken } from './token.ts'
 export class ApiError extends Error {
   readonly status: number
   readonly code: string
+  readonly details: unknown
 
-  constructor(status: number, message: string, code = 'UNKNOWN') {
+  constructor(
+    status: number,
+    message: string,
+    code = 'UNKNOWN',
+    details?: unknown,
+  ) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.code = code
+    this.details = details
+  }
+
+  /** The first thing that went wrong, for showing to a person. */
+  get reason(): string {
+    if (!Array.isArray(this.details) || this.details.length === 0) {
+      return this.message
+    }
+
+    const first = this.details[0] as { message?: string; path?: unknown[] }
+
+    if (typeof first?.message !== 'string') return this.message
+
+    const field = Array.isArray(first.path) ? first.path.join('.') : ''
+
+    return field ? `${field}: ${first.message}` : first.message
   }
 }
 
 interface ErrorBody {
-  error?: { code?: string; message?: string }
+  error?: { code?: string; message?: string; details?: unknown }
 }
 
 /**
@@ -42,6 +64,7 @@ export async function apiFetch<T>(
       response.status,
       body?.error?.message ?? `Request failed with status ${response.status}`,
       body?.error?.code,
+      body?.error?.details,
     )
   }
 

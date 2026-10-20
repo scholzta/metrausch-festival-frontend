@@ -127,7 +127,13 @@ export default function ModerationPage() {
               ))}
             </ul>
 
-            <div className="pt-6">
+            <div className="flex flex-wrap gap-3 pt-6">
+              <Button
+                asChild
+                className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 rounded-none border bg-gradient-to-b text-[0.68rem] font-semibold tracking-[0.24em] uppercase"
+              >
+                <Link to="/moderation/programme">Add to the bill</Link>
+              </Button>
               <Button
                 asChild
                 variant="ghost"

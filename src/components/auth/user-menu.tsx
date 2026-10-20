@@ -83,12 +83,20 @@ export function UserMenu() {
         </DropdownMenuItem>
 
         {isStaff && (
-          <DropdownMenuItem
-            asChild
-            className="font-display text-[0.68rem] tracking-[0.2em] uppercase"
-          >
-            <Link to="/moderation">The gate</Link>
-          </DropdownMenuItem>
+          <>
+            <DropdownMenuItem
+              asChild
+              className="font-display text-[0.68rem] tracking-[0.2em] uppercase"
+            >
+              <Link to="/moderation">The gate</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              asChild
+              className="font-display text-[0.68rem] tracking-[0.2em] uppercase"
+            >
+              <Link to="/moderation/programme">Add to the bill</Link>
+            </DropdownMenuItem>
+          </>
         )}
 
         {user.role === 'ADMIN' && (

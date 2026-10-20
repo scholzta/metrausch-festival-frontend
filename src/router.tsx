@@ -12,6 +12,7 @@ import LoginPage from '@/pages/login-page.tsx'
 import MerchPage from '@/pages/merch-page.tsx'
 import ModerationPage from '@/pages/moderation-page.tsx'
 import NotFoundPage from '@/pages/not-found-page.tsx'
+import ProgrammePage from '@/pages/programme-page.tsx'
 import RegisterPage from '@/pages/register-page.tsx'
 import StagesPage from '@/pages/stages-page.tsx'
 import TimetablePage from '@/pages/timetable-page.tsx'
@@ -44,6 +45,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireRole roles={['MODERATOR', 'ADMIN']}>
             <ModerationPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: 'moderation/programme',
+        element: (
+          <RequireRole roles={['MODERATOR', 'ADMIN']}>
+            <ProgrammePage />
           </RequireRole>
         ),
       },

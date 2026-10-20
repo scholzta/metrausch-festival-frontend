@@ -33,21 +33,22 @@ The app runs at <http://localhost:5173>.
 The site is a single-page app with real routes, handled by React Router 8.
 `src/router.tsx` holds the route table.
 
-| Path             | Page                 | Data                           |
-| ---------------- | -------------------- | ------------------------------ |
-| `/`              | `home-page`          | `/api/bands`                   |
-| `/lineup`        | `lineup-page`        | `/api/bands`                   |
-| `/timetable`     | `timetable-page`     | `/api/timetable`               |
-| `/stages`        | `stages-page`        | `/api/locations`               |
-| `/merch`         | `merch-page`         | `/api/merch`                   |
-| `/grimoire`      | `grimoire-page`      | — (static)                     |
-| `/login`         | `login-page`         | `/api/auth/login`              |
-| `/register`      | `register-page`      | `/api/auth/register`           |
-| `/account`       | `account-page`       | any signed-in user             |
-| `/moderation`    | `moderation-page`    | moderators and admins          |
-| `/admin`         | `admin-page`         | admins only                    |
-| `/auth/callback` | `auth-callback-page` | the return from Google sign-in |
-| anything else    | `not-found-page`     | — (404)                        |
+| Path                    | Page                 | Data                           |
+| ----------------------- | -------------------- | ------------------------------ |
+| `/`                     | `home-page`          | `/api/bands`                   |
+| `/lineup`               | `lineup-page`        | `/api/bands`                   |
+| `/timetable`            | `timetable-page`     | `/api/timetable`               |
+| `/stages`               | `stages-page`        | `/api/locations`               |
+| `/merch`                | `merch-page`         | `/api/merch`                   |
+| `/grimoire`             | `grimoire-page`      | — (static)                     |
+| `/login`                | `login-page`         | `/api/auth/login`              |
+| `/register`             | `register-page`      | `/api/auth/register`           |
+| `/account`              | `account-page`       | any signed-in user             |
+| `/moderation`           | `moderation-page`    | moderators and admins          |
+| `/moderation/programme` | `programme-page`     | moderators and admins          |
+| `/admin`                | `admin-page`         | admins only                    |
+| `/auth/callback`        | `auth-callback-page` | the return from Google sign-in |
+| anything else           | `not-found-page`     | — (404)                        |
 
 Every page lives in `src/pages/`, and `RootLayout` wraps them all in the
 header and footer. The header's active link comes from React Router's
@@ -94,6 +95,24 @@ going, and to `/account` when their role is not enough.
 Sign-in works with an email and password, and with Google. The Google button
 only appears when the server has been given credentials — see the backend
 README.
+
+### Adding to the bill
+
+Moderators and admins have a page for building the programme:
+`/moderation/programme`, reached from "The gate" in the user menu.
+
+It has three parts:
+
+- **An act** — a new band. Name and genre are all that is needed; links and
+  a description can be added.
+- **Something to do** — an activity such as a workshop or a market.
+- **A time and a place** — scheduling either of the above on one of the four
+  stages, on one of the festival days.
+
+The day list comes from `site.dates`, so the form can only offer days the
+festival actually runs. A set that ends earlier than it starts is taken to
+run past midnight and finish the next morning, which is how most sets at a
+festival actually go.
 
 ## Scripts
 

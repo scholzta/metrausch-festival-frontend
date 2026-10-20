@@ -64,10 +64,14 @@ export const festivalYearRoman = toRoman(festivalYear)
  * a festival from the 27th to the 30th runs three days and breaks up at
  * dawn on the 30th.
  */
-export const festivalDays: { day: string; date: string }[] = (() => {
+export const festivalDays: {
+  day: string
+  date: string
+  iso: string
+}[] = (() => {
   const start = new Date(`${site.dates.start}T00:00:00Z`)
   const end = new Date(`${site.dates.end}T00:00:00Z`)
-  const days: { day: string; date: string }[] = []
+  const days: { day: string; date: string; iso: string }[] = []
 
   for (
     let cursor = new Date(start);
@@ -84,6 +88,7 @@ export const festivalDays: { day: string; date: string }[] = (() => {
         month: 'long',
         timeZone: 'UTC',
       }),
+      iso: cursor.toISOString().slice(0, 10),
     })
   }
 
@@ -99,6 +104,7 @@ export const festivalDays: { day: string; date: string }[] = (() => {
         month: 'long',
         timeZone: 'UTC',
       }),
+      iso: start.toISOString().slice(0, 10),
     })
   }
 

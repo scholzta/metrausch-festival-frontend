@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { apiFetch } from '@/lib/api.ts'
 
@@ -12,6 +12,8 @@ interface ApiState<T> {
   data: T | null
   loading: boolean
   error: string | null
+  /** Fetches the same path again. */
+  reload: () => void
 }
 
 /**
@@ -23,6 +25,9 @@ interface ApiState<T> {
  */
 export function useApi<T>(path: string): ApiState<T> {
   const [result, setResult] = useState<ApiResult<T> | null>(null)
+  const [attempt, setAttempt] = useState(0)
+
+  const reload = useCallback(() => setAttempt((n) => n + 1), [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -44,11 +49,16 @@ export function useApi<T>(path: string): ApiState<T> {
       })
 
     return () => controller.abort()
-  }, [path])
+  }, [path, attempt])
 
   if (!result || result.path !== path) {
-    return { data: null, loading: true, error: null }
+    return { data: null, loading: true, error: null, reload }
   }
 
-  return { data: result.data, loading: false, error: result.error }
+  return {
+    data: result.data,
+    loading: false,
+    error: result.error,
+    reload,
+  }
 }
