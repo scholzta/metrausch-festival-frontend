@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
 
 import { Button } from '@/components/ui/button'
@@ -10,6 +11,7 @@ import { useAuth } from '@/context/auth-context.tsx'
  * query string, is stored, and the token is then swapped for the session.
  */
 export default function AuthCallbackPage() {
+  const { t } = useTranslation()
   const [params] = useSearchParams()
   const { adoptToken } = useAuth()
   const navigate = useNavigate()
@@ -29,17 +31,17 @@ export default function AuthCallbackPage() {
     adoptToken(token)
       .then(() => navigate('/account', { replace: true }))
       .catch(() => {
-        setAdoptError('That sign-in token was not accepted.')
+        setAdoptError(t('auth.tokenNotAccepted'))
       })
-  }, [token, adoptToken, navigate])
+  }, [token, adoptToken, navigate, t])
 
   const error =
     adoptError ??
     (failure
-      ? 'Google sign-in did not go through. Please try again.'
+      ? t('auth.googleDidNotGoThrough')
       : token
         ? null
-        : 'Google did not send a sign-in token.')
+        : t('auth.googleSentNoToken'))
 
   return (
     <section className="px-6 py-24">
@@ -47,22 +49,22 @@ export default function AuthCallbackPage() {
         {error ? (
           <>
             <h1 className="font-display text-oxblood-300 text-3xl tracking-[0.14em] uppercase">
-              The gate stayed shut
+              {t('auth.gateStayedShut')}
             </h1>
             <OrnamentRule className="text-moss-600/70 mt-6 h-4 w-56" />
             <p className="text-vellum-300/80 mt-6">{error}</p>
             <Button asChild className="mt-8">
-              <a href="/login">Back to signing in</a>
+              <a href="/login">{t('auth.backToSigningIn')}</a>
             </Button>
           </>
         ) : (
           <>
             <h1 className="font-display text-vellum-100 text-3xl tracking-[0.14em] uppercase">
-              Opening the gate
+              {t('auth.openingTheGate')}
             </h1>
             <OrnamentRule className="text-moss-600/70 mt-6 h-4 w-56" />
             <p className="text-vellum-400/70 mt-6 text-sm italic">
-              One moment…
+              {t('auth.oneMoment')}
             </p>
           </>
         )}

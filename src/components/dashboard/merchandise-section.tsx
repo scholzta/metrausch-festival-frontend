@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Pencil } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -15,6 +16,7 @@ import { Label } from '@/components/ui/label'
 import { PageHeader } from '@/components/layout/page-header'
 import { useApi } from '@/hooks/use-api.ts'
 import { ApiError, resolveImageUrl } from '@/lib/api.ts'
+import { localeFor } from '@/lib/locale.ts'
 import {
   createMerch,
   formatPrice,
@@ -29,6 +31,7 @@ const labelClass =
   'font-display text-vellum-300 text-[0.68rem] tracking-[0.22em] uppercase'
 
 export function MerchandiseSection() {
+  const { t, i18n } = useTranslation()
   const merch = useApi<{ data: MerchItemWithCounts[] }>('/staff/merch')
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -58,14 +61,16 @@ export function MerchandiseSection() {
 
       setNotice(
         editingId
-          ? `${item.name} has been changed.`
-          : `${item.name} is on the stall.`,
+          ? t('dashboard.merchandise.changed', { name: item.name })
+          : t('dashboard.merchandise.added', { name: item.name }),
       )
       setEditingId(null)
       merch.reload()
     } catch (caught) {
       setError(
-        caught instanceof ApiError ? caught.reason : 'That did not take hold.',
+        caught instanceof ApiError
+          ? caught.reason
+          : t('dashboard.merchandise.error'),
       )
     } finally {
       setBusy(false)
@@ -75,9 +80,9 @@ export function MerchandiseSection() {
   return (
     <>
       <PageHeader
-        eyebrow="The Stall"
-        title="Merchandise"
-        note="Every ware on the stall, and a way to change any of them."
+        eyebrow={t('dashboard.merchandise.eyebrow')}
+        title={t('dashboard.merchandise.title')}
+        note={t('dashboard.merchandise.note')}
       />
 
       {notice && (
@@ -107,7 +112,7 @@ export function MerchandiseSection() {
 
       <div className="mt-10">
         <h2 className="font-display text-vellum-100 text-xl tracking-[0.14em] uppercase">
-          On the stall
+          {t('dashboard.merchandise.listHeading')}
         </h2>
 
         {merch.loading && (
@@ -123,7 +128,7 @@ export function MerchandiseSection() {
 
         {!merch.loading && items.length === 0 && (
           <p className="text-vellum-400/60 mt-4 text-sm italic">
-            Nothing on the stall yet.
+            {t('dashboard.merchandise.empty')}
           </p>
         )}
 
@@ -150,7 +155,7 @@ export function MerchandiseSection() {
                   {item.name}
                 </p>
                 <p className="text-vellum-400/60 mt-1 text-xs">
-                  {formatPrice(item.priceCents)}
+                  {formatPrice(item.priceCents, localeFor(i18n.language))}
                   {item.availableSizes.length > 0 &&
                     ` · ${item.availableSizes.join('/')}`}
                   {item.availableColors.length > 0 &&
@@ -166,7 +171,9 @@ export function MerchandiseSection() {
                     : 'border-canopy-600/50 text-vellum-400/60'
                 }`}
               >
-                {item.isActive ? 'On sale' : 'Taken down'}
+                {item.isActive
+                  ? t('dashboard.merchandise.onSale')
+                  : t('dashboard.merchandise.takenDown')}
               </Badge>
 
               <Button
@@ -180,7 +187,7 @@ export function MerchandiseSection() {
                 className="text-vellum-400/70 hover:text-gold-300 font-display shrink-0 rounded-none text-[0.62rem] tracking-[0.2em] uppercase"
               >
                 <Pencil className="size-3.5" />
-                Change
+                {t('dashboard.merchandise.change')}
               </Button>
 
               <Button
@@ -192,13 +199,15 @@ export function MerchandiseSection() {
                       setError(
                         caught instanceof ApiError
                           ? caught.reason
-                          : 'That did not take hold.',
+                          : t('dashboard.merchandise.error'),
                       ),
                     )
                 }
                 className="text-vellum-400/70 hover:text-gold-300 font-display shrink-0 rounded-none text-[0.62rem] tracking-[0.2em] uppercase"
               >
-                {item.isActive ? 'Take down' : 'Put up'}
+                {item.isActive
+                  ? t('dashboard.merchandise.takeDown')
+                  : t('dashboard.merchandise.putUp')}
               </Button>
             </li>
           ))}
@@ -227,6 +236,7 @@ function NewMerchForm({
     isActive: boolean
   }) => void
 }) {
+  const { t } = useTranslation()
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [price, setPrice] = useState('')
@@ -257,10 +267,12 @@ function NewMerchForm({
     <Card className="border-canopy-700/70 bg-canopy-900/50 mt-8 rounded-none">
       <CardHeader>
         <CardTitle className="font-display text-vellum-100 text-lg tracking-[0.14em] uppercase">
-          {editing ? 'Change this ware' : 'A new ware'}
+          {editing
+            ? t('dashboard.merchandise.form.editTitle')
+            : t('dashboard.merchandise.form.newTitle')}
         </CardTitle>
         <CardDescription className="text-vellum-400/70">
-          A name and a price. Sizes and colours are only if the thing has them.
+          {t('dashboard.merchandise.form.note')}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -282,7 +294,7 @@ function NewMerchForm({
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="merch-name" className={labelClass}>
-                Name
+                {t('dashboard.merchandise.form.nameLabel')}
               </Label>
               <Input
                 id="merch-name"
@@ -291,13 +303,13 @@ function NewMerchForm({
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 className={fieldClass}
-                placeholder="Forest Hoodie"
+                placeholder={t('dashboard.merchandise.form.namePlaceholder')}
               />
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="merch-price" className={labelClass}>
-                Price in euros
+                {t('dashboard.merchandise.form.priceLabel')}
               </Label>
               <Input
                 id="merch-price"
@@ -306,14 +318,14 @@ function NewMerchForm({
                 value={price}
                 onChange={(event) => setPrice(event.target.value)}
                 className={fieldClass}
-                placeholder="75.00"
+                placeholder={t('dashboard.merchandise.form.pricePlaceholder')}
               />
             </div>
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="merch-image" className={labelClass}>
-              Picture
+              {t('dashboard.merchandise.form.pictureLabel')}
             </Label>
             <Input
               id="merch-image"
@@ -321,13 +333,13 @@ function NewMerchForm({
               value={imageUrl}
               onChange={(event) => setImageUrl(event.target.value)}
               className={fieldClass}
-              placeholder="https://… or /uploads/…"
+              placeholder={t('dashboard.merchandise.form.picturePlaceholder')}
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="merch-description" className={labelClass}>
-              Description
+              {t('dashboard.merchandise.form.descriptionLabel')}
             </Label>
             <Input
               id="merch-description"
@@ -335,34 +347,36 @@ function NewMerchForm({
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               className={fieldClass}
-              placeholder="Heavy, warm, for the night."
+              placeholder={t(
+                'dashboard.merchandise.form.descriptionPlaceholder',
+              )}
             />
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="merch-sizes" className={labelClass}>
-                Sizes
+                {t('dashboard.merchandise.form.sizesLabel')}
               </Label>
               <Input
                 id="merch-sizes"
                 value={sizes}
                 onChange={(event) => setSizes(event.target.value)}
                 className={fieldClass}
-                placeholder="S, M, L, XL"
+                placeholder={t('dashboard.merchandise.form.sizesPlaceholder')}
               />
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="merch-colors" className={labelClass}>
-                Colours
+                {t('dashboard.merchandise.form.coloursLabel')}
               </Label>
               <Input
                 id="merch-colors"
                 value={colors}
                 onChange={(event) => setColors(event.target.value)}
                 className={fieldClass}
-                placeholder="Moss, Oxblood, Charcoal"
+                placeholder={t('dashboard.merchandise.form.coloursPlaceholder')}
               />
             </div>
           </div>
@@ -375,10 +389,10 @@ function NewMerchForm({
               size="lg"
             >
               {busy
-                ? 'Writing…'
+                ? t('dashboard.merchandise.form.writing')
                 : editing
-                  ? 'Save the changes'
-                  : 'Put it on the stall'}
+                  ? t('dashboard.merchandise.form.save')
+                  : t('dashboard.merchandise.form.create')}
             </Button>
 
             {editing && (
@@ -388,7 +402,7 @@ function NewMerchForm({
                 variant="ghost"
                 className="text-vellum-400/70 hover:text-gold-300 font-display rounded-none text-[0.68rem] tracking-[0.24em] uppercase"
               >
-                Leave it be
+                {t('dashboard.merchandise.form.leave')}
               </Button>
             )}
           </div>

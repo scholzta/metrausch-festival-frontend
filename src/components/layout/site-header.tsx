@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Menu } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Link, NavLink } from 'react-router'
 
 import { Button } from '@/components/ui/button'
@@ -15,12 +16,14 @@ import { navigation } from '@/config/navigation'
 import { UserMenu } from '@/components/auth/user-menu'
 import { BranchDivider } from './branch-divider'
 import { BrandMark } from './brand-mark'
+import { LanguageSwitcher } from './language-switcher'
 import { Canopy } from './canopy'
 import { OrnamentRule } from './ornament-rule'
 import { Rune } from './rune'
 import { TreeLine } from './tree-line'
 
 export function SiteHeader() {
+  const { t } = useTranslation()
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -94,7 +97,7 @@ export function SiteHeader() {
                 >
                   {({ isActive }) => (
                     <>
-                      {item.label}
+                      {t(item.labelKey)}
                       <span
                         className={`bg-gold-400 absolute -bottom-0.5 left-1/2 size-1 -translate-x-1/2 rotate-45 transition-all duration-300 ${
                           isActive
@@ -111,13 +114,14 @@ export function SiteHeader() {
 
           {/* ── The summons and the menu ───────────────────────────── */}
           <div className="flex items-center gap-3">
+            <LanguageSwitcher />
             <UserMenu />
 
             <Button
               className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 hover:from-gold-200 hover:to-gold-600 hidden rounded-none border bg-gradient-to-b text-[0.68rem] font-semibold tracking-[0.24em] uppercase shadow-[0_0_20px_rgba(212,175,55,0.25)] transition-all duration-300 hover:shadow-[0_0_28px_rgba(212,175,55,0.45)] sm:inline-flex"
               size="lg"
             >
-              Tickets
+              {t('nav.tickets')}
             </Button>
 
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
@@ -125,7 +129,7 @@ export function SiteHeader() {
                 <Button
                   variant="outline"
                   size="icon"
-                  aria-label="Open the menu"
+                  aria-label={t('nav.openMenu')}
                   className="border-moss-600/50 bg-canopy-900/70 text-gold-400 hover:border-moss-400 hover:bg-canopy-800 hover:text-gold-200 rounded-none xl:hidden"
                 >
                   <Menu className="size-5" />
@@ -156,7 +160,7 @@ export function SiteHeader() {
                       {site.name}
                     </SheetTitle>
                     <SheetDescription className="text-vellum-400/70 text-[0.6rem] tracking-[0.36em] uppercase">
-                      Choose thy gate
+                      {t('nav.chooseGate')}
                     </SheetDescription>
                     <OrnamentRule className="text-moss-500/70 mt-1 h-3.5 w-44" />
                   </div>
@@ -179,7 +183,7 @@ export function SiteHeader() {
                             <span className="text-moss-500/80 flex w-4 justify-center">
                               <Rune name={item.rune} className="h-5 w-3.5" />
                             </span>
-                            {item.label}
+                            {t(item.labelKey)}
                           </NavLink>
                           {index === navigation.length - 1 && (
                             <OrnamentRule className="text-moss-600/50 mt-4 h-3.5 w-full" />
@@ -199,7 +203,7 @@ export function SiteHeader() {
                       className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 mx-auto w-full max-w-sm rounded-none border bg-gradient-to-b text-[0.68rem] font-semibold tracking-[0.24em] uppercase"
                       size="lg"
                     >
-                      Tickets
+                      {t('nav.tickets')}
                     </Button>
                   </div>
                 </div>

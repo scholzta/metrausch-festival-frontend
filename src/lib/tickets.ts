@@ -1,4 +1,7 @@
+import type { TFunction } from 'i18next'
+
 import { apiFetch } from './api.ts'
+import { dayName } from './festival.ts'
 
 export interface TicketKind {
   id: string
@@ -38,14 +41,15 @@ export interface StaffTicket extends Ticket {
   user: { id: string; fullName: string; email: string }
 }
 
-export const DAY_NAMES = ['Thursday', 'Friday', 'Saturday', 'Sunday']
-
 /** The days a ticket covers, as words. */
-export function daysLabel(validDays: number[]): string {
-  if (validDays.length === 0) return 'No days of your own'
-  if (validDays.length === 4) return 'Every day'
+export function daysLabel(validDays: number[], t: TFunction): string {
+  if (validDays.length === 0) return t('tickets.noDayOfItsOwn')
+  if (validDays.length === 4) return t('tickets.everyDay')
 
-  return validDays.map((day) => DAY_NAMES[day] ?? '').join(' & ')
+  return validDays
+    .map((day) => dayName(day, t))
+    .filter(Boolean)
+    .join(' & ')
 }
 
 export async function fetchTicketKinds(): Promise<TicketKind[]> {

@@ -1,3 +1,5 @@
+import type { TFunction } from 'i18next'
+
 import { festivalDays } from '@/config/site.ts'
 
 /** Today, as a plain ISO date, in the visitor's own time. */
@@ -6,6 +8,20 @@ function todayIso(): string {
   const month = String(now.getMonth() + 1).padStart(2, '0')
   const day = String(now.getDate()).padStart(2, '0')
   return `${now.getFullYear()}-${month}-${day}`
+}
+
+/** The key of the name of each day, in the translation files. */
+export const DAY_KEYS = [
+  'days.thursday',
+  'days.friday',
+  'days.saturday',
+  'days.sunday',
+] as const
+
+/** The name of one day of the festival, in the language on show. */
+export function dayName(index: number, t: TFunction): string {
+  const key: string | undefined = DAY_KEYS[index]
+  return key ? t(key) : ''
 }
 
 /**
@@ -27,12 +43,12 @@ export function isStillValid(validDays: number[]): boolean {
 }
 
 /** The days a ticket covers, as words. */
-export function validDaysLabel(validDays: number[]): string {
-  if (validDays.length === 0) return 'No day of its own'
-  if (validDays.length === festivalDays.length) return 'Every day'
+export function validDaysLabel(validDays: number[], t: TFunction): string {
+  if (validDays.length === 0) return t('tickets.noDayOfItsOwn')
+  if (validDays.length === festivalDays.length) return t('tickets.everyDay')
 
   return validDays
-    .map((index) => festivalDays[index]?.day ?? '')
+    .map((index) => dayName(index, t))
     .filter(Boolean)
     .join(' & ')
 }

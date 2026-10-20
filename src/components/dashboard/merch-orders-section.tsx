@@ -1,29 +1,31 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Badge } from '@/components/ui/badge'
 import { PageHeader } from '@/components/layout/page-header'
 import { useApi } from '@/hooks/use-api.ts'
 import { ApiError } from '@/lib/api.ts'
 import { setMerchItemFlags, type MerchOrder } from '@/lib/tickets.ts'
+import { localeFor } from '@/lib/locale.ts'
 
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-GB', {
+function formatDate(iso: string, locale: string) {
+  return new Date(iso).toLocaleDateString(locale, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   })
 }
 
-const PICKUP_LABELS: Record<
-  MerchOrder['items'][number]['pickupStatus'],
-  string
-> = {
-  PENDING: 'Waiting',
-  COLLECTED: 'Given out',
-  CANCELLED: 'Cancelled',
-}
+/** The key of the word for each state of a pickup, in the translation files. */
+const PICKUP_KEYS: Record<MerchOrder['items'][number]['pickupStatus'], string> =
+  {
+    PENDING: 'dashboard.merchOrders.pickupPending',
+    COLLECTED: 'dashboard.merchOrders.pickupCollected',
+    CANCELLED: 'dashboard.merchOrders.pickupCancelled',
+  }
 
 export function MerchOrdersSection() {
+  const { t, i18n } = useTranslation()
   const orders = useApi<{ data: MerchOrder[] }>('/staff/merch-orders')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
@@ -45,7 +47,9 @@ export function MerchOrdersSection() {
       orders.reload()
     } catch (caught) {
       setError(
-        caught instanceof ApiError ? caught.reason : 'That did not take hold.',
+        caught instanceof ApiError
+          ? caught.reason
+          : t('dashboard.merchOrders.error'),
       )
     } finally {
       setBusy(null)
@@ -55,9 +59,9 @@ export function MerchOrdersSection() {
   return (
     <>
       <PageHeader
-        eyebrow="The Stall"
-        title="Merch Orders"
-        note="Every order of wares, and whether it is paid for and whether it has been given out."
+        eyebrow={t('dashboard.merchOrders.eyebrow')}
+        title={t('dashboard.merchOrders.title')}
+        note={t('dashboard.merchOrders.note')}
       />
 
       {error && (
@@ -82,7 +86,7 @@ export function MerchOrdersSection() {
 
       {!orders.loading && items.length === 0 && (
         <p className="text-vellum-400/60 mt-8 text-sm italic">
-          No wares have been ordered yet.
+          {t('dashboard.merchOrders.empty')}
         </p>
       )}
 
@@ -98,14 +102,18 @@ export function MerchOrdersSection() {
                   {order.buyer.fullName}
                 </p>
                 <p className="text-vellum-400/60 mt-0.5 text-xs">
-                  {order.buyer.email} · {formatDate(order.createdAt)}
+                  {order.buyer.email} ·{' '}
+                  {formatDate(order.createdAt, localeFor(i18n.language))}
                 </p>
               </div>
               <p className="text-gold-300 font-display text-sm">
-                {(order.totalCents / 100).toLocaleString('de-DE', {
-                  style: 'currency',
-                  currency: 'EUR',
-                })}
+                {(order.totalCents / 100).toLocaleString(
+                  localeFor(i18n.language),
+                  {
+                    style: 'currency',
+                    currency: 'EUR',
+                  },
+                )}
               </p>
             </div>
 
@@ -139,7 +147,7 @@ export function MerchOrdersSection() {
                             : 'border-gold-700/50 text-gold-300'
                       }`}
                     >
-                      {PICKUP_LABELS[item.pickupStatus]}
+                      {t(PICKUP_KEYS[item.pickupStatus])}
                     </Badge>
                   </div>
 
@@ -155,7 +163,7 @@ export function MerchOrdersSection() {
                         className="border-canopy-700/70 bg-canopy-950/60 focus-visible:border-moss-500 accent-gold-400 size-4"
                       />
                       <span className="font-display text-vellum-400/80 text-[0.6rem] tracking-[0.2em] uppercase">
-                        Paid
+                        {t('dashboard.merchOrders.paid')}
                       </span>
                     </label>
 
@@ -174,7 +182,7 @@ export function MerchOrdersSection() {
                         className="border-canopy-700/70 bg-canopy-950/60 focus-visible:border-moss-500 accent-gold-400 size-4"
                       />
                       <span className="font-display text-vellum-400/80 text-[0.6rem] tracking-[0.2em] uppercase">
-                        Given out
+                        {t('dashboard.merchOrders.givenOut')}
                       </span>
                     </label>
                   </div>

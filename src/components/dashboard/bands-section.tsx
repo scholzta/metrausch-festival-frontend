@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '@/components/layout/page-header'
 import { useApi } from '@/hooks/use-api.ts'
@@ -8,6 +9,7 @@ import { BandsList } from './bands-list'
 import { BandForm, type BandFormValues } from './band-form'
 
 export function BandsSection() {
+  const { t } = useTranslation()
   const bands = useApi<{ data: StaffBand[] }>('/staff/bands')
   const [editing, setEditing] = useState<BandFormValues | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -45,15 +47,18 @@ export function BandsSection() {
 
       setNotice(
         editingId
-          ? `${band.name} has been changed.`
-          : `${band.name} is on the bill as ${band.genre}.`,
+          ? t('dashboard.bands.changed', { name: band.name })
+          : t('dashboard.bands.added', {
+              name: band.name,
+              genre: band.genre,
+            }),
       )
       setEditing(null)
       setEditingId(null)
       bands.reload()
     } catch (caught) {
       setError(
-        caught instanceof ApiError ? caught.reason : 'That did not take hold.',
+        caught instanceof ApiError ? caught.reason : t('dashboard.bands.error'),
       )
     } finally {
       setBusy(false)
@@ -79,9 +84,9 @@ export function BandsSection() {
   return (
     <>
       <PageHeader
-        eyebrow="The Bill"
-        title="Bands"
-        note="Every act on the line-up, and a way to change any of them."
+        eyebrow={t('dashboard.bands.eyebrow')}
+        title={t('dashboard.bands.title')}
+        note={t('dashboard.bands.note')}
       />
 
       {notice && (
@@ -115,7 +120,7 @@ export function BandsSection() {
 
       <div className="mt-10">
         <h2 className="font-display text-vellum-100 text-xl tracking-[0.14em] uppercase">
-          The acts
+          {t('dashboard.bands.listHeading')}
         </h2>
         <BandsList bands={items} editingId={editingId} onEdit={onEdit} />
       </div>

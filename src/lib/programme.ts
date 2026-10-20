@@ -3,11 +3,12 @@ import { apiFetch } from './api.ts'
 export type LocationType =
   'MAIN_STAGE' | 'ACTIVITY_AREA_1' | 'CAMPGROUND' | 'TAVERN'
 
-export const LOCATION_NAMES: Record<LocationType, string> = {
-  MAIN_STAGE: 'Main Stage',
-  ACTIVITY_AREA_1: 'Activity Area I',
-  CAMPGROUND: 'Campground',
-  TAVERN: 'Tavern',
+/** The key of the name of each place, in the translation files. */
+export const LOCATION_KEYS: Record<LocationType, string> = {
+  MAIN_STAGE: 'locations.mainStage',
+  ACTIVITY_AREA_1: 'locations.activityAreaOne',
+  CAMPGROUND: 'locations.campground',
+  TAVERN: 'locations.tavern',
 }
 
 export interface BandOption {

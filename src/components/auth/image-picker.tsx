@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ImagePlus, Loader2, X } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -31,6 +32,7 @@ export function ImagePicker({
   onChange,
   onError,
 }: ImagePickerProps) {
+  const { t } = useTranslation()
   const inputRef = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [uploaded, setUploaded] = useState<string | null>(null)
@@ -42,7 +44,7 @@ export function ImagePicker({
     if (!file) return
 
     if (file.size > MAX_BYTES) {
-      onError?.('That image is larger than 5 MB.')
+      onError?.(t('imagePicker.tooLarge'))
       event.target.value = ''
       return
     }
@@ -70,7 +72,7 @@ export function ImagePicker({
       }
 
       if (!response.ok || !result.data?.url) {
-        throw new Error(result.error?.message ?? 'The image was refused')
+        throw new Error(result.error?.message ?? t('imagePicker.refused'))
       }
 
       setUploaded(result.data.url)
@@ -78,7 +80,9 @@ export function ImagePicker({
       onChange(result.data.url)
     } catch (error) {
       onError?.(
-        error instanceof Error ? error.message : 'The image could not be taken',
+        error instanceof Error
+          ? error.message
+          : t('imagePicker.couldNotBeTaken'),
       )
     } finally {
       setBusy(false)
@@ -100,7 +104,7 @@ export function ImagePicker({
         htmlFor={id}
         className="font-display text-vellum-300 text-[0.68rem] tracking-[0.22em] uppercase"
       >
-        Picture
+        {t('imagePicker.picture')}
       </Label>
 
       <div className="flex flex-wrap items-start gap-4">
@@ -117,7 +121,7 @@ export function ImagePicker({
                 <button
                   type="button"
                   onClick={clear}
-                  aria-label="Remove the picture"
+                  aria-label={t('imagePicker.remove')}
                   className="bg-canopy-950/80 text-vellum-300 hover:text-oxblood-300 border-canopy-700/70 absolute top-1 right-1 flex size-6 items-center justify-center rounded-none border"
                 >
                   <X className="size-3.5" />
@@ -147,10 +151,10 @@ export function ImagePicker({
             disabled={busy}
             className="border-moss-600/70 bg-canopy-950/60 font-display text-vellum-200 hover:border-moss-400 hover:bg-canopy-800 hover:text-gold-200 w-full rounded-none text-[0.64rem] tracking-[0.2em] uppercase sm:w-auto"
           >
-            {busy ? 'Uploading…' : 'Upload a picture'}
+            {busy ? t('imagePicker.uploading') : t('imagePicker.upload')}
           </Button>
 
-          <p className="text-vellum-400/50 text-xs">or</p>
+          <p className="text-vellum-400/50 text-xs">{t('imagePicker.or')}</p>
 
           <Input
             id={id}
@@ -163,7 +167,7 @@ export function ImagePicker({
               onChange(next)
             }}
             placeholder="https://…"
-            aria-label="Address of a picture"
+            aria-label={t('imagePicker.addressLabel')}
             className="border-canopy-700/70 bg-canopy-950/60 text-vellum-100 placeholder:text-vellum-400/40 focus-visible:border-moss-500 focus-visible:ring-moss-500/30 h-10 rounded-none"
           />
         </div>

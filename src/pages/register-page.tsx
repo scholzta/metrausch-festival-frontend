@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 
 import { Button } from '@/components/ui/button'
@@ -6,9 +7,10 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { OrnamentRule } from '@/components/layout/ornament-rule'
 import { useAuth } from '@/context/auth-context.tsx'
-import { ApiError } from '@/lib/api.ts'
+import { ApiError, translateApiMessage } from '@/lib/api.ts'
 
 export default function RegisterPage() {
+  const { t } = useTranslation()
   const { register } = useAuth()
   const navigate = useNavigate()
 
@@ -29,8 +31,8 @@ export default function RegisterPage() {
     } catch (caught) {
       setError(
         caught instanceof ApiError
-          ? caught.message
-          : 'The gate would not open. Try again.',
+          ? translateApiMessage(caught.message, t)
+          : t('auth.gateWouldNotOpen'),
       )
     } finally {
       setBusy(false)
@@ -42,10 +44,10 @@ export default function RegisterPage() {
       <div className="mx-auto max-w-md">
         <div className="flex flex-col items-center text-center">
           <span className="text-gold-500/90 text-[0.6rem] tracking-[0.4em] uppercase">
-            The Gate
+            {t('auth.theGate')}
           </span>
           <h1 className="font-display text-vellum-100 mt-3 text-4xl tracking-[0.16em] uppercase">
-            Make an account
+            {t('auth.makeAnAccount')}
           </h1>
           <OrnamentRule className="text-moss-600/70 mt-6 h-4 w-56" />
         </div>
@@ -59,7 +61,7 @@ export default function RegisterPage() {
               htmlFor="fullName"
               className="font-display text-vellum-300 text-[0.68rem] tracking-[0.22em] uppercase"
             >
-              Name
+              {t('auth.name')}
             </Label>
             <Input
               id="fullName"
@@ -68,7 +70,7 @@ export default function RegisterPage() {
               value={fullName}
               onChange={(event) => setFullName(event.target.value)}
               className="border-canopy-700/70 bg-canopy-950/60 text-vellum-100 placeholder:text-vellum-400/40 focus-visible:border-moss-500 focus-visible:ring-moss-500/30 h-11 rounded-none"
-              placeholder="What shall we call you?"
+              placeholder={t('auth.namePlaceholder')}
             />
           </div>
 
@@ -77,7 +79,7 @@ export default function RegisterPage() {
               htmlFor="email"
               className="font-display text-vellum-300 text-[0.68rem] tracking-[0.22em] uppercase"
             >
-              Email
+              {t('auth.email')}
             </Label>
             <Input
               id="email"
@@ -96,7 +98,7 @@ export default function RegisterPage() {
               htmlFor="password"
               className="font-display text-vellum-300 text-[0.68rem] tracking-[0.22em] uppercase"
             >
-              Password
+              {t('auth.password')}
             </Label>
             <Input
               id="password"
@@ -107,10 +109,10 @@ export default function RegisterPage() {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               className="border-canopy-700/70 bg-canopy-950/60 text-vellum-100 placeholder:text-vellum-400/40 focus-visible:border-moss-500 focus-visible:ring-moss-500/30 h-11 rounded-none"
-              placeholder="At least ten characters"
+              placeholder={t('auth.passwordPlaceholder')}
             />
             <p className="text-vellum-400/50 text-xs">
-              Ten characters or more. Mix them up if you can.
+              {t('auth.passwordHint')}
             </p>
           </div>
 
@@ -129,16 +131,16 @@ export default function RegisterPage() {
             className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 w-full rounded-none border bg-gradient-to-b text-[0.7rem] font-semibold tracking-[0.24em] uppercase"
             size="lg"
           >
-            {busy ? 'Carving…' : 'Create the account'}
+            {busy ? t('auth.carving') : t('auth.createAccount')}
           </Button>
 
           <p className="text-vellum-400/70 text-center text-sm">
-            Already have one?{' '}
+            {t('auth.alreadyHaveOne')}{' '}
             <Link
               to="/login"
               className="text-gold-400 underline-offset-4 hover:underline"
             >
-              Sign in
+              {t('auth.signIn')}
             </Link>
           </p>
         </form>

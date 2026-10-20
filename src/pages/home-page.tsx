@@ -7,14 +7,19 @@ import { FireflyField } from '@/components/layout/firefly-field'
 import { OrnamentRule } from '@/components/layout/ornament-rule'
 import { TreeLine } from '@/components/layout/tree-line'
 import { OfferingsSection } from '@/components/offerings/offerings-section'
+import { useTranslation } from 'react-i18next'
+
 import { useBands } from '@/hooks/use-bands.ts'
+import { useFestivalDays } from '@/hooks/use-festival-days.ts'
 import { resolveImageUrl } from '@/lib/api.ts'
-import { festivalDays, festivalTagline, festivalYearRoman } from '@/config/site'
+import { festivalYearRoman } from '@/config/site'
 import { site } from '@/config/site'
 import { Link } from 'react-router'
 
 export default function HomePage() {
+  const { t } = useTranslation()
   const { bands, total, loading } = useBands(6)
+  const festivalDays = useFestivalDays()
 
   return (
     <>
@@ -41,8 +46,8 @@ export default function HomePage() {
           <OrnamentRule className="text-moss-600/80 mt-10 h-4 w-72" />
 
           <p className="text-vellum-300/80 mt-8 max-w-xl text-lg leading-relaxed italic">
-            {festivalTagline} Techno beneath the open sky, and the old stones
-            have not seen a crowd like this in centuries.
+            {t('home.tagline', { count: festivalDays.length })}{' '}
+            {t('home.heroText')}
           </p>
 
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
@@ -50,7 +55,7 @@ export default function HomePage() {
               size="lg"
               className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 hover:from-gold-200 hover:to-gold-600 rounded-none border bg-gradient-to-b text-[0.7rem] font-semibold tracking-[0.26em] uppercase shadow-[0_0_24px_rgba(212,175,55,0.3)] transition-all hover:shadow-[0_0_34px_rgba(212,175,55,0.5)]"
             >
-              Claim thy ticket
+              {t('home.claimTicket')}
             </Button>
             <Button
               size="lg"
@@ -58,7 +63,7 @@ export default function HomePage() {
               asChild
               className="border-moss-600/70 bg-canopy-900/50 font-display text-vellum-200 hover:border-moss-400 hover:bg-canopy-800 hover:text-gold-200 rounded-none text-[0.7rem] tracking-[0.26em] uppercase"
             >
-              <Link to="/lineup">See the lineup</Link>
+              <Link to="/lineup">{t('home.seeLineup')}</Link>
             </Button>
           </div>
 
@@ -81,16 +86,16 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-col items-center text-center">
             <span className="text-gold-500/90 text-[0.6rem] tracking-[0.4em] uppercase">
-              The Order of Acts
+              {t('home.orderOfActs')}
             </span>
             <h2 className="font-display text-vellum-100 mt-3 text-4xl tracking-[0.16em] uppercase sm:text-5xl">
-              Announced
+              {t('home.announced')}
             </h2>
             <OrnamentRule className="text-moss-600/70 mt-6 h-4 w-64" />
             <p className="text-vellum-400/70 mt-5 text-sm italic">
               {loading
-                ? 'Consulting the rolls…'
-                : `${total} acts are called to the stage`}
+                ? t('home.consultingRolls')
+                : t('home.actsCalled', { count: total })}
             </p>
           </div>
 
@@ -162,7 +167,7 @@ export default function HomePage() {
               asChild
               className="border-moss-600/70 bg-canopy-900/50 font-display text-vellum-200 hover:border-moss-400 hover:bg-canopy-800 hover:text-gold-200 rounded-none text-[0.7rem] tracking-[0.26em] uppercase"
             >
-              <Link to="/lineup">All {total} acts</Link>
+              <Link to="/lineup">{t('home.allActs', { count: total })}</Link>
             </Button>
           </div>
         </div>

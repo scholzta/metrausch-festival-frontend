@@ -1,7 +1,8 @@
 import type { RuneName } from '@/components/layout/rune-glyphs'
 
 export interface NavItem {
-  label: string
+  /** The key of the label in the translation files. */
+  labelKey: string
   /** Route path, relative to the site root. */
   to: string
   /** Rune shown beside the label in the mobile menu. */
@@ -9,11 +10,11 @@ export interface NavItem {
 }
 
 export const navigation: NavItem[] = [
-  { label: 'Lineup', to: '/lineup', rune: 'laguz' },
-  { label: 'Timetable', to: '/timetable', rune: 'tiwaz' },
-  { label: 'Tickets', to: '/tickets', rune: 'jera' },
-  { label: 'Stages', to: '/stages', rune: 'mannaz' },
-  { label: 'Merch', to: '/merch', rune: 'ingwaz' },
-  { label: 'FAQ', to: '/faq', rune: 'hagalaz' },
-  { label: 'Grimoire', to: '/grimoire', rune: 'wunjo' },
+  { labelKey: 'nav.lineup', to: '/lineup', rune: 'laguz' },
+  { labelKey: 'nav.timetable', to: '/timetable', rune: 'tiwaz' },
+  { labelKey: 'nav.tickets', to: '/tickets', rune: 'jera' },
+  { labelKey: 'nav.stages', to: '/stages', rune: 'mannaz' },
+  { labelKey: 'nav.merch', to: '/merch', rune: 'ingwaz' },
+  { labelKey: 'nav.faq', to: '/faq', rune: 'hagalaz' },
+  { labelKey: 'nav.grimoire', to: '/grimoire', rune: 'wunjo' },
 ]

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { LogOut, Settings, Shield, User } from 'lucide-react'
 
@@ -13,6 +14,7 @@ import {
 import { useAuth } from '@/context/auth-context.tsx'
 
 export function UserMenu() {
+  const { t } = useTranslation()
   const { user, logout, isStaff } = useAuth()
   const navigate = useNavigate()
 
@@ -24,7 +26,7 @@ export function UserMenu() {
         size="lg"
         className="border-moss-600/60 bg-canopy-900/60 font-display text-vellum-200 hover:border-moss-400 hover:bg-canopy-800 hover:text-gold-200 hidden rounded-none text-[0.68rem] tracking-[0.24em] uppercase sm:inline-flex"
       >
-        <Link to="/login">Sign in</Link>
+        <Link to="/login">{t('auth.signIn')}</Link>
       </Button>
     )
   }
@@ -64,7 +66,7 @@ export function UserMenu() {
         >
           <Link to="/account">
             <User className="size-3.5" />
-            The Vault
+            {t('account.theVault')}
           </Link>
         </DropdownMenuItem>
 
@@ -75,7 +77,7 @@ export function UserMenu() {
           >
             <Link to="/dashboard/ticket-orders">
               <Shield className="size-3.5" />
-              Moderator Dashboard
+              {t('account.moderatorDashboard')}
             </Link>
           </DropdownMenuItem>
         )}
@@ -87,7 +89,7 @@ export function UserMenu() {
           >
             <Link to="/admin">
               <Shield className="size-3.5" />
-              Admin Dashboard
+              {t('account.adminDashboard')}
             </Link>
           </DropdownMenuItem>
         )}
@@ -98,7 +100,7 @@ export function UserMenu() {
         >
           <Link to="/settings">
             <Settings className="size-3.5" />
-            Settings
+            {t('account.settings')}
           </Link>
         </DropdownMenuItem>
 
@@ -111,7 +113,7 @@ export function UserMenu() {
           className="text-oxblood-300 font-display text-[0.66rem] tracking-[0.2em] uppercase"
         >
           <LogOut className="size-3.5" />
-          Sign out
+          {t('account.signOut')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

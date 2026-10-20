@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router'
 
 import { Button } from '@/components/ui/button'
@@ -6,10 +7,11 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { OrnamentRule } from '@/components/layout/ornament-rule'
 import { useAuth } from '@/context/auth-context.tsx'
-import { ApiError } from '@/lib/api.ts'
+import { ApiError, translateApiMessage } from '@/lib/api.ts'
 import { googleSignInUrl } from '@/lib/auth.ts'
 
 export default function LoginPage() {
+  const { t } = useTranslation()
   const { login, googleEnabled, user } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -25,10 +27,10 @@ export default function LoginPage() {
     return (
       <div className="mx-auto max-w-md px-6 py-24 text-center">
         <p className="text-vellum-300/80 italic">
-          You are already signed in as {user.email}.
+          {t('auth.alreadySignedIn', { email: user.email })}
         </p>
         <Button asChild className="mt-6">
-          <Link to={from}>Go on</Link>
+          <Link to={from}>{t('auth.goOn')}</Link>
         </Button>
       </div>
     )
@@ -45,8 +47,8 @@ export default function LoginPage() {
     } catch (caught) {
       setError(
         caught instanceof ApiError
-          ? caught.message
-          : 'The gate would not open. Try again.',
+          ? translateApiMessage(caught.message, t)
+          : t('auth.gateWouldNotOpen'),
       )
     } finally {
       setBusy(false)
@@ -58,10 +60,10 @@ export default function LoginPage() {
       <div className="mx-auto max-w-md">
         <div className="flex flex-col items-center text-center">
           <span className="text-gold-500/90 text-[0.6rem] tracking-[0.4em] uppercase">
-            The Gate
+            {t('auth.theGate')}
           </span>
           <h1 className="font-display text-vellum-100 mt-3 text-4xl tracking-[0.16em] uppercase">
-            Sign in
+            {t('auth.signIn')}
           </h1>
           <OrnamentRule className="text-moss-600/70 mt-6 h-4 w-56" />
         </div>
@@ -75,7 +77,7 @@ export default function LoginPage() {
               htmlFor="email"
               className="font-display text-vellum-300 text-[0.68rem] tracking-[0.22em] uppercase"
             >
-              Email
+              {t('auth.email')}
             </Label>
             <Input
               id="email"
@@ -94,7 +96,7 @@ export default function LoginPage() {
               htmlFor="password"
               className="font-display text-vellum-300 text-[0.68rem] tracking-[0.22em] uppercase"
             >
-              Password
+              {t('auth.password')}
             </Label>
             <Input
               id="password"
@@ -123,7 +125,7 @@ export default function LoginPage() {
             className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 w-full rounded-none border bg-gradient-to-b text-[0.7rem] font-semibold tracking-[0.24em] uppercase"
             size="lg"
           >
-            {busy ? 'Opening…' : 'Enter the wood'}
+            {busy ? t('auth.opening') : t('auth.enterTheWood')}
           </Button>
 
           {googleEnabled && (
@@ -131,7 +133,7 @@ export default function LoginPage() {
               <div className="flex items-center gap-3">
                 <span className="bg-canopy-700/70 h-px flex-1" />
                 <span className="text-vellum-400/50 text-[0.6rem] tracking-[0.24em] uppercase">
-                  or
+                  {t('auth.or')}
                 </span>
                 <span className="bg-canopy-700/70 h-px flex-1" />
               </div>
@@ -143,18 +145,18 @@ export default function LoginPage() {
                 className="border-canopy-700/70 bg-canopy-950/60 font-display text-vellum-200 hover:border-moss-400 hover:bg-canopy-800 hover:text-gold-200 w-full rounded-none text-[0.7rem] tracking-[0.24em] uppercase"
                 size="lg"
               >
-                <a href={googleSignInUrl()}>Continue with Google</a>
+                <a href={googleSignInUrl()}>{t('auth.continueWithGoogle')}</a>
               </Button>
             </>
           )}
 
           <p className="text-vellum-400/70 text-center text-sm">
-            No account yet?{' '}
+            {t('auth.noAccountYet')}{' '}
             <Link
               to="/register"
               className="text-gold-400 underline-offset-4 hover:underline"
             >
-              Make one
+              {t('auth.makeOne')}
             </Link>
           </p>
         </form>

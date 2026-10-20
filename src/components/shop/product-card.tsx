@@ -1,12 +1,15 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { useBasket } from '@/context/basket-context.tsx'
 import { resolveImageUrl } from '@/lib/api.ts'
 import { formatPrice, type MerchItem } from '@/lib/merch.ts'
+import { localeFor } from '@/lib/locale.ts'
 
 export function ProductCard({ item }: { item: MerchItem }) {
+  const { t, i18n } = useTranslation()
   const { add } = useBasket()
   const [size, setSize] = useState<string | undefined>(undefined)
   const [color, setColor] = useState<string | undefined>(undefined)
@@ -55,7 +58,7 @@ export function ProductCard({ item }: { item: MerchItem }) {
             {item.name}
           </h3>
           <span className="text-gold-300 font-display text-lg tracking-[0.06em]">
-            {formatPrice(item.priceCents)}
+            {formatPrice(item.priceCents, localeFor(i18n.language))}
           </span>
         </div>
 
@@ -67,7 +70,7 @@ export function ProductCard({ item }: { item: MerchItem }) {
 
         {needsSize && (
           <Options
-            label="Size"
+            label={t('merch.size')}
             options={item.availableSizes}
             value={size}
             onChange={setSize}
@@ -76,7 +79,7 @@ export function ProductCard({ item }: { item: MerchItem }) {
 
         {needsColor && (
           <Options
-            label="Colour"
+            label={t('merch.colour')}
             options={item.availableColors}
             value={color}
             onChange={setColor}
@@ -98,7 +101,7 @@ export function ProductCard({ item }: { item: MerchItem }) {
           disabled={!ready}
           className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 disabled:border-moss-700/70 disabled:from-canopy-800/70 disabled:to-canopy-800/70 disabled:text-gold-300/90 mt-auto w-full rounded-none border bg-gradient-to-b text-[0.66rem] font-semibold tracking-[0.24em] uppercase disabled:border-dashed disabled:opacity-100 disabled:shadow-none"
         >
-          Add to the basket
+          {t('merch.addToBasket')}
         </Button>
 
         <p
@@ -106,12 +109,14 @@ export function ProductCard({ item }: { item: MerchItem }) {
           className="text-moss-300/70 min-h-4 pt-2 text-center text-[0.68rem] italic"
         >
           {!ready &&
-            `Choose ${[
-              needsSize ? 'a size' : null,
-              needsColor ? 'a colour' : null,
-            ]
-              .filter(Boolean)
-              .join(' and ')} first.`}
+            t('merch.chooseFirst', {
+              options: [
+                needsSize ? t('merch.aSize') : null,
+                needsColor ? t('merch.aColour') : null,
+              ]
+                .filter(Boolean)
+                .join(` ${t('merch.and')} `),
+            })}
         </p>
       </CardContent>
     </Card>

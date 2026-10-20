@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 
 import { Badge } from '@/components/ui/badge'
@@ -16,21 +17,22 @@ import { useApi } from '@/hooks/use-api.ts'
 import { formatPrice, type Order } from '@/lib/merch.ts'
 import type { Ticket } from '@/lib/tickets.ts'
 import type { Role } from '@/lib/auth.ts'
+import { localeFor } from '@/lib/locale.ts'
 
 const ROLE_LABELS: Record<Role, string> = {
-  USER: 'Guest',
-  MODERATOR: 'Moderator',
-  ADMIN: 'Administrator',
+  USER: 'account.roles.user',
+  MODERATOR: 'account.roles.moderator',
+  ADMIN: 'account.roles.admin',
 }
 
 const ROLE_NOTES: Record<Role, string> = {
-  USER: 'Tickets, favourites and orders are yours to keep.',
-  MODERATOR:
-    'You work the gate: check-in, merch pickup, and the lost and found.',
-  ADMIN: 'You may change the role of anyone, and see every account.',
+  USER: 'account.roleNotes.user',
+  MODERATOR: 'account.roleNotes.moderator',
+  ADMIN: 'account.roleNotes.admin',
 }
 
 export default function AccountPage() {
+  const { t, i18n } = useTranslation()
   const { user, logout, isStaff } = useAuth()
   const navigate = useNavigate()
 
@@ -48,7 +50,7 @@ export default function AccountPage() {
       <div className="mx-auto max-w-2xl">
         <div className="flex flex-col items-center text-center">
           <span className="text-gold-500/90 text-[0.6rem] tracking-[0.4em] uppercase">
-            The Vault
+            {t('account.theVault')}
           </span>
           <h1 className="font-display text-vellum-100 mt-3 text-4xl tracking-[0.16em] uppercase">
             {user.fullName}
@@ -66,33 +68,36 @@ export default function AccountPage() {
                 variant="outline"
                 className="border-moss-500/50 bg-canopy-900/70 font-display text-fern-200 rounded-none px-2.5 py-0.5 text-[0.58rem] tracking-[0.2em] uppercase"
               >
-                {ROLE_LABELS[user.role]}
+                {t(ROLE_LABELS[user.role])}
               </Badge>
             </div>
             <CardDescription className="text-vellum-400/70">
-              {ROLE_NOTES[user.role]}
+              {t(ROLE_NOTES[user.role])}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
             <dl className="grid gap-4 sm:grid-cols-2">
               <div>
                 <dt className="text-vellum-400/50 font-display text-[0.62rem] tracking-[0.24em] uppercase">
-                  Role
+                  {t('account.role')}
                 </dt>
                 <dd className="text-vellum-200 mt-1 text-sm">
-                  {ROLE_LABELS[user.role]}
+                  {t(ROLE_LABELS[user.role])}
                 </dd>
               </div>
               <div>
                 <dt className="text-vellum-400/50 font-display text-[0.62rem] tracking-[0.24em] uppercase">
-                  Since
+                  {t('account.since')}
                 </dt>
                 <dd className="text-vellum-200 mt-1 text-sm">
-                  {new Date(user.createdAt).toLocaleDateString('en-GB', {
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  })}
+                  {new Date(user.createdAt).toLocaleDateString(
+                    localeFor(i18n.language),
+                    {
+                      day: 'numeric',
+                      month: 'long',
+                      year: 'numeric',
+                    },
+                  )}
                 </dd>
               </div>
             </dl>
@@ -104,7 +109,9 @@ export default function AccountPage() {
                   variant="outline"
                   className="border-moss-600/70 bg-canopy-950/60 font-display text-vellum-200 hover:border-moss-400 hover:bg-canopy-800 hover:text-gold-200 rounded-none text-[0.68rem] tracking-[0.24em] uppercase"
                 >
-                  <Link to="/dashboard/ticket-orders">The tools</Link>
+                  <Link to="/dashboard/ticket-orders">
+                    {t('account.theTools')}
+                  </Link>
                 </Button>
               )}
 
@@ -114,7 +121,7 @@ export default function AccountPage() {
                   variant="outline"
                   className="border-moss-600/70 bg-canopy-950/60 font-display text-vellum-200 hover:border-moss-400 hover:bg-canopy-800 hover:text-gold-200 rounded-none text-[0.68rem] tracking-[0.24em] uppercase"
                 >
-                  <Link to="/admin">The keep</Link>
+                  <Link to="/admin">{t('account.theKeep')}</Link>
                 </Button>
               )}
 
@@ -123,7 +130,7 @@ export default function AccountPage() {
                 variant="ghost"
                 className="text-vellum-400/70 hover:text-oxblood-300 font-display rounded-none text-[0.68rem] tracking-[0.24em] uppercase"
               >
-                Sign out
+                {t('account.signOut')}
               </Button>
             </div>
           </CardContent>
@@ -131,11 +138,10 @@ export default function AccountPage() {
         <Card className="border-canopy-700/70 bg-canopy-900/50 mt-10 rounded-none">
           <CardHeader>
             <CardTitle className="font-display text-vellum-100 text-lg tracking-[0.14em] uppercase">
-              Your tickets
+              {t('account.yourTickets')}
             </CardTitle>
             <CardDescription className="text-vellum-400/70">
-              What kind of ticket it is, whether it is still good, and whether
-              it has been paid for.
+              {t('account.yourTicketsNote')}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -146,10 +152,10 @@ export default function AccountPage() {
         <Card className="border-canopy-700/70 bg-canopy-900/50 mt-10 rounded-none">
           <CardHeader>
             <CardTitle className="font-display text-vellum-100 text-lg tracking-[0.14em] uppercase">
-              Your orders
+              {t('account.yourOrders')}
             </CardTitle>
             <CardDescription className="text-vellum-400/70">
-              What you have ordered, and whether you have collected it.
+              {t('account.yourOrdersNote')}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -162,12 +168,13 @@ export default function AccountPage() {
 }
 
 function Tickets() {
+  const { t } = useTranslation()
   const { data, loading, error } = useApi<{ data: Ticket[] }>('/tickets/mine')
 
   if (loading) {
     return (
       <p className="text-vellum-400/60 py-6 text-center text-sm italic">
-        Looking for your tickets…
+        {t('account.lookingForTickets')}
       </p>
     )
   }
@@ -181,7 +188,7 @@ function Tickets() {
   if (tickets.length === 0) {
     return (
       <p className="text-vellum-400/60 py-6 text-center text-sm italic">
-        You have no tickets yet.
+        {t('account.noTickets')}
       </p>
     )
   }
@@ -196,12 +203,13 @@ function Tickets() {
 }
 
 function Orders() {
+  const { t, i18n } = useTranslation()
   const { data, loading, error } = useApi<{ data: Order[] }>('/orders')
 
   if (loading) {
     return (
       <p className="text-vellum-400/60 py-6 text-center text-sm italic">
-        Looking in the ledger…
+        {t('account.lookingInLedger')}
       </p>
     )
   }
@@ -215,7 +223,7 @@ function Orders() {
   if (orders.length === 0) {
     return (
       <p className="text-vellum-400/60 py-6 text-center text-sm italic">
-        You have not ordered anything yet. The stall is open.
+        {t('account.noOrders')}
       </p>
     )
   }
@@ -226,14 +234,17 @@ function Orders() {
         <li key={order.id} className="border-canopy-800/70 border-b pb-5">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <p className="text-vellum-400/60 text-xs tracking-[0.2em] uppercase">
-              Ordered{' '}
-              {new Date(order.createdAt).toLocaleDateString('en-GB', {
-                day: 'numeric',
-                month: 'long',
-              })}
+              {t('account.ordered')}{' '}
+              {new Date(order.createdAt).toLocaleDateString(
+                localeFor(i18n.language),
+                {
+                  day: 'numeric',
+                  month: 'long',
+                },
+              )}
             </p>
             <span className="text-gold-300 font-display text-lg">
-              {formatPrice(order.totalCents)}
+              {formatPrice(order.totalCents, localeFor(i18n.language))}
             </span>
           </div>
 
@@ -267,10 +278,10 @@ function Orders() {
                   }`}
                 >
                   {line.pickupStatus === 'COLLECTED'
-                    ? 'Collected'
+                    ? t('account.collected')
                     : line.pickupStatus === 'CANCELLED'
-                      ? 'Cancelled'
-                      : 'Waiting for you'}
+                      ? t('account.cancelled')
+                      : t('account.waitingForYou')}
                 </Badge>
               </li>
             ))}

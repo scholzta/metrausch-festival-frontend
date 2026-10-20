@@ -124,8 +124,8 @@ export async function setPickupStatus(
   return response.data
 }
 
-export function formatPrice(cents: number): string {
-  return new Intl.NumberFormat('de-DE', {
+export function formatPrice(cents: number, locale = 'de-DE'): string {
+  return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: 'EUR',
   }).format(cents / 100)

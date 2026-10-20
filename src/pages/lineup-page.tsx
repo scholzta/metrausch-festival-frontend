@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -9,6 +10,7 @@ import { useBands } from '@/hooks/use-bands.ts'
 import { resolveImageUrl } from '@/lib/api.ts'
 
 export default function LineupPage() {
+  const { t } = useTranslation()
   const { bands, total, loading, error } = useBands()
   const [search, setSearch] = useState('')
   const [genre, setGenre] = useState<string | null>(null)
@@ -35,14 +37,14 @@ export default function LineupPage() {
     <section className="px-6 py-20">
       <div className="mx-auto max-w-6xl">
         <PageHeader
-          eyebrow="The Order of Acts"
-          title="Lineup"
+          eyebrow={t('lineup.orderOfActs')}
+          title={t('lineup.title')}
           note={
             loading
-              ? 'Consulting the rolls…'
+              ? t('lineup.consultingRolls')
               : error
                 ? error
-                : `${total} acts are called to the stage`
+                : t('lineup.actsCalled', { count: total })
           }
         />
 
@@ -52,15 +54,15 @@ export default function LineupPage() {
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search the acts…"
-            aria-label="Search the lineup"
+            placeholder={t('lineup.searchPlaceholder')}
+            aria-label={t('lineup.searchLabel')}
             className="border-canopy-700/70 bg-canopy-900/60 text-vellum-100 placeholder:text-vellum-400/50 focus-visible:border-moss-500 focus-visible:ring-moss-500/30 h-11 w-full max-w-sm rounded-none"
           />
 
           {genres.length > 0 && (
             <div className="flex flex-wrap items-center justify-center gap-2">
               <FilterChip
-                label="All"
+                label={t('lineup.allGenres')}
                 active={genre === null}
                 onClick={() => setGenre(null)}
               />
@@ -98,7 +100,7 @@ export default function LineupPage() {
 
         {!loading && !error && visible.length === 0 && (
           <p className="text-vellum-400/60 mt-16 text-center text-sm italic">
-            No acts answer to that name. The woods are quiet.
+            {t('lineup.noActs')}
           </p>
         )}
 
@@ -142,17 +144,17 @@ export default function LineupPage() {
                   <div className="flex flex-wrap gap-4 pt-1">
                     {band.spotifyUrl && (
                       <ExternalLink href={band.spotifyUrl}>
-                        Spotify
+                        {t('lineup.spotify')}
                       </ExternalLink>
                     )}
                     {band.bandcampUrl && (
                       <ExternalLink href={band.bandcampUrl}>
-                        Bandcamp
+                        {t('lineup.bandcamp')}
                       </ExternalLink>
                     )}
                     {band.websiteUrl && (
                       <ExternalLink href={band.websiteUrl}>
-                        Website
+                        {t('lineup.website')}
                       </ExternalLink>
                     )}
                   </div>

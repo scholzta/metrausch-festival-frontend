@@ -1,8 +1,12 @@
+import { useTranslation } from 'react-i18next'
+
 import { Card, CardContent } from '@/components/ui/card'
 import type { Offering } from '@/config/offerings.ts'
 import { OfferingSymbol } from './offering-symbol'
 
 export function OfferingCard({ offering }: { offering: Offering }) {
+  const { t } = useTranslation()
+
   return (
     <Card className="group border-canopy-700/70 bg-canopy-900/50 hover:border-gold-700/60 relative overflow-hidden rounded-none text-center transition-colors duration-300">
       <span className="via-gold-500/60 absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
@@ -13,11 +17,11 @@ export function OfferingCard({ offering }: { offering: Offering }) {
         </span>
 
         <h3 className="font-display text-vellum-100 mt-6 text-base tracking-[0.14em] uppercase">
-          {offering.title}
+          {t(offering.titleKey)}
         </h3>
 
         <p className="text-vellum-300/70 mt-2.5 text-sm leading-relaxed">
-          {offering.description}
+          {t(offering.descriptionKey)}
         </p>
       </CardContent>
     </Card>

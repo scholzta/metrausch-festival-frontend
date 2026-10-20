@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -43,6 +44,7 @@ export function ActivityForm({
   onCancel,
   onError,
 }: ActivityFormProps) {
+  const { t } = useTranslation()
   const [form, setForm] = useState<ActivityFormValues>(editing ?? emptyActivity)
   const [lastEditing, setLastEditing] = useState(editing)
 
@@ -59,12 +61,14 @@ export function ActivityForm({
     <Card className="border-canopy-700/70 bg-canopy-900/50 rounded-none">
       <CardHeader>
         <CardTitle className="font-display text-vellum-100 text-lg tracking-[0.14em] uppercase">
-          {editing ? 'Change this' : 'Something to do'}
+          {editing
+            ? t('dashboard.activities.form.editTitle')
+            : t('dashboard.activities.form.newTitle')}
         </CardTitle>
         <CardDescription className="text-vellum-400/70">
           {editing
-            ? 'Save the changes and the programme is updated.'
-            : 'A workshop, a market, a game — anything that is not a set of music.'}
+            ? t('dashboard.activities.form.editNote')
+            : t('dashboard.activities.form.newNote')}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -83,7 +87,10 @@ export function ActivityForm({
           />
 
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="Title" id="activity-title">
+            <Field
+              label={t('dashboard.activities.form.titleLabel')}
+              id="activity-title"
+            >
               <Input
                 id="activity-title"
                 required
@@ -91,23 +98,29 @@ export function ActivityForm({
                 value={form.title}
                 onChange={(event) => set('title')(event.target.value)}
                 className={fieldClass}
-                placeholder="Forest Bathing"
+                placeholder={t('dashboard.activities.form.titlePlaceholder')}
               />
             </Field>
 
-            <Field label="Category" id="activity-category">
+            <Field
+              label={t('dashboard.activities.form.categoryLabel')}
+              id="activity-category"
+            >
               <Input
                 id="activity-category"
                 maxLength={64}
                 value={form.category}
                 onChange={(event) => set('category')(event.target.value)}
                 className={fieldClass}
-                placeholder="Wellness"
+                placeholder={t('dashboard.activities.form.categoryPlaceholder')}
               />
             </Field>
           </div>
 
-          <Field label="Description" id="activity-description">
+          <Field
+            label={t('dashboard.activities.form.descriptionLabel')}
+            id="activity-description"
+          >
             <Textarea
               id="activity-description"
               rows={3}
@@ -115,7 +128,9 @@ export function ActivityForm({
               value={form.description}
               onChange={(event) => set('description')(event.target.value)}
               className={textareaClass}
-              placeholder="What happens, and who should come?"
+              placeholder={t(
+                'dashboard.activities.form.descriptionPlaceholder',
+              )}
             />
           </Field>
 
@@ -127,10 +142,10 @@ export function ActivityForm({
               size="lg"
             >
               {busy
-                ? 'Writing…'
+                ? t('dashboard.activities.form.writing')
                 : editing
-                  ? 'Save the changes'
-                  : 'Add it to the programme'}
+                  ? t('dashboard.activities.form.save')
+                  : t('dashboard.activities.form.create')}
             </Button>
 
             {editing && (
@@ -140,7 +155,7 @@ export function ActivityForm({
                 variant="ghost"
                 className="text-vellum-400/70 hover:text-gold-300 font-display rounded-none text-[0.68rem] tracking-[0.24em] uppercase"
               >
-                Leave it be
+                {t('dashboard.activities.form.leave')}
               </Button>
             )}
           </div>

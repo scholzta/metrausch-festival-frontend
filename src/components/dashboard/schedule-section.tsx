@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -7,8 +8,9 @@ import { Label } from '@/components/ui/label'
 import { PageHeader } from '@/components/layout/page-header'
 import { useApi } from '@/hooks/use-api.ts'
 import { ApiError } from '@/lib/api.ts'
-import { LOCATION_NAMES, type LocationType } from '@/lib/programme.ts'
+import { LOCATION_KEYS, type LocationType } from '@/lib/programme.ts'
 import { createSlot, type ProgrammeOptions } from '@/lib/programme.ts'
+import { localeFor } from '@/lib/locale.ts'
 
 interface Slot {
   id: string
@@ -26,16 +28,16 @@ const fieldClass =
 const labelClass =
   'font-display text-vellum-300 text-[0.68rem] tracking-[0.22em] uppercase'
 
-function formatTime(iso: string) {
-  return new Date(iso).toLocaleTimeString('en-GB', {
+function formatTime(iso: string, locale: string) {
+  return new Date(iso).toLocaleTimeString(locale, {
     hour: '2-digit',
     minute: '2-digit',
     timeZone: 'UTC',
   })
 }
 
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-GB', {
+function formatDate(iso: string, locale: string) {
+  return new Date(iso).toLocaleDateString(locale, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -44,6 +46,7 @@ function formatDate(iso: string) {
 }
 
 export function ScheduleSection() {
+  const { t, i18n } = useTranslation()
   const slots = useApi<{ data: Slot[] }>('/timetable?limit=200')
   const options = useApi<{ data: ProgrammeOptions }>('/staff/options')
 
@@ -76,11 +79,13 @@ export function ScheduleSection() {
         ...(eventType === 'BAND' ? { bandId } : { activityId }),
       })
 
-      setNotice('It is on the timetable.')
+      setNotice(t('dashboard.schedule.notice'))
       slots.reload()
     } catch (caught) {
       setError(
-        caught instanceof ApiError ? caught.reason : 'That did not take hold.',
+        caught instanceof ApiError
+          ? caught.reason
+          : t('dashboard.schedule.error'),
       )
     } finally {
       setBusy(false)
@@ -90,9 +95,9 @@ export function ScheduleSection() {
   return (
     <>
       <PageHeader
-        eyebrow="The Timetable"
-        title="Schedule"
-        note="What is on, and when, and in which of the four places."
+        eyebrow={t('dashboard.schedule.eyebrow')}
+        title={t('dashboard.schedule.title')}
+        note={t('dashboard.schedule.note')}
       />
 
       {notice && (
@@ -117,7 +122,9 @@ export function ScheduleSection() {
         <CardContent className="pt-6">
           <form onSubmit={onSubmit} className="space-y-5">
             <div className="space-y-2">
-              <Label className={labelClass}>What is it</Label>
+              <Label className={labelClass}>
+                {t('dashboard.schedule.whatIsIt')}
+              </Label>
               <div className="flex gap-2">
                 {(['BAND', 'ACTIVITY'] as const).map((type) => (
                   <button
@@ -131,7 +138,9 @@ export function ScheduleSection() {
                         : 'border-canopy-700/70 text-vellum-400/75 hover:border-moss-600 hover:text-moss-300'
                     }`}
                   >
-                    {type === 'BAND' ? 'An act' : 'Something to do'}
+                    {type === 'BAND'
+                      ? t('dashboard.schedule.bandOption')
+                      : t('dashboard.schedule.activityOption')}
                   </button>
                 ))}
               </div>
@@ -140,7 +149,7 @@ export function ScheduleSection() {
             {eventType === 'BAND' ? (
               <div className="space-y-2">
                 <Label htmlFor="slot-band" className={labelClass}>
-                  Which act
+                  {t('dashboard.schedule.whichAct')}
                 </Label>
                 <select
                   id="slot-band"
@@ -150,7 +159,9 @@ export function ScheduleSection() {
                   className="border-canopy-700/70 bg-canopy-950/60 text-vellum-200 focus-visible:border-moss-500 font-display h-11 w-full rounded-none border px-3 text-[0.68rem] tracking-[0.18em] uppercase"
                 >
                   <option value="">
-                    {options.loading ? 'Looking…' : 'Choose an act'}
+                    {options.loading
+                      ? t('dashboard.schedule.looking')
+                      : t('dashboard.schedule.chooseAct')}
                   </option>
                   {(options.data?.data.bands ?? []).map((band) => (
                     <option key={band.id} value={band.id}>
@@ -162,7 +173,7 @@ export function ScheduleSection() {
             ) : (
               <div className="space-y-2">
                 <Label htmlFor="slot-activity" className={labelClass}>
-                  Which activity
+                  {t('dashboard.schedule.whichActivity')}
                 </Label>
                 <select
                   id="slot-activity"
@@ -172,7 +183,9 @@ export function ScheduleSection() {
                   className="border-canopy-700/70 bg-canopy-950/60 text-vellum-200 focus-visible:border-moss-500 font-display h-11 w-full rounded-none border px-3 text-[0.68rem] tracking-[0.18em] uppercase"
                 >
                   <option value="">
-                    {options.loading ? 'Looking…' : 'Choose an activity'}
+                    {options.loading
+                      ? t('dashboard.schedule.looking')
+                      : t('dashboard.schedule.chooseActivity')}
                   </option>
                   {(options.data?.data.activities ?? []).map((activity) => (
                     <option key={activity.id} value={activity.id}>
@@ -186,7 +199,7 @@ export function ScheduleSection() {
 
             <div className="space-y-2">
               <Label htmlFor="slot-location" className={labelClass}>
-                Where
+                {t('dashboard.schedule.where')}
               </Label>
               <select
                 id="slot-location"
@@ -196,9 +209,9 @@ export function ScheduleSection() {
                 }
                 className="border-canopy-700/70 bg-canopy-950/60 text-vellum-200 focus-visible:border-moss-500 font-display h-11 w-full rounded-none border px-3 text-[0.68rem] tracking-[0.18em] uppercase"
               >
-                {(Object.keys(LOCATION_NAMES) as LocationType[]).map((name) => (
+                {(Object.keys(LOCATION_KEYS) as LocationType[]).map((name) => (
                   <option key={name} value={name}>
-                    {LOCATION_NAMES[name]}
+                    {t(LOCATION_KEYS[name])}
                   </option>
                 ))}
               </select>
@@ -207,7 +220,7 @@ export function ScheduleSection() {
             <div className="grid gap-5 sm:grid-cols-3">
               <div className="space-y-2">
                 <Label htmlFor="slot-date" className={labelClass}>
-                  Day
+                  {t('dashboard.schedule.day')}
                 </Label>
                 <Input
                   id="slot-date"
@@ -221,7 +234,7 @@ export function ScheduleSection() {
 
               <div className="space-y-2">
                 <Label htmlFor="slot-start" className={labelClass}>
-                  From
+                  {t('dashboard.schedule.from')}
                 </Label>
                 <Input
                   id="slot-start"
@@ -235,7 +248,7 @@ export function ScheduleSection() {
 
               <div className="space-y-2">
                 <Label htmlFor="slot-end" className={labelClass}>
-                  Until
+                  {t('dashboard.schedule.until')}
                 </Label>
                 <Input
                   id="slot-end"
@@ -254,7 +267,9 @@ export function ScheduleSection() {
               className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 w-full rounded-none border bg-gradient-to-b text-[0.7rem] font-semibold tracking-[0.24em] uppercase"
               size="lg"
             >
-              {busy ? 'Writing…' : 'Set it down'}
+              {busy
+                ? t('dashboard.schedule.writing')
+                : t('dashboard.schedule.setItDown')}
             </Button>
           </form>
         </CardContent>
@@ -262,18 +277,18 @@ export function ScheduleSection() {
 
       <div className="mt-10">
         <h2 className="font-display text-vellum-100 text-xl tracking-[0.14em] uppercase">
-          The timetable
+          {t('dashboard.schedule.listHeading')}
         </h2>
 
         {slots.loading && (
           <p className="text-vellum-400/60 mt-4 text-sm italic">
-            Reading the book…
+            {t('dashboard.schedule.loading')}
           </p>
         )}
 
         {!slots.loading && items.length === 0 && (
           <p className="text-vellum-400/60 mt-4 text-sm italic">
-            Nothing is on the timetable yet.
+            {t('dashboard.schedule.empty')}
           </p>
         )}
 
@@ -288,13 +303,17 @@ export function ScheduleSection() {
                   {slot.band?.name ?? slot.activity?.title}
                 </p>
                 <p className="text-vellum-400/60 mt-0.5 text-xs">
-                  {formatDate(slot.startTime)} · {formatTime(slot.startTime)}–
-                  {formatTime(slot.endTime)} · {LOCATION_NAMES[slot.location]}
+                  {formatDate(slot.startTime, localeFor(i18n.language))} ·{' '}
+                  {formatTime(slot.startTime, localeFor(i18n.language))}–
+                  {formatTime(slot.endTime, localeFor(i18n.language))} ·{' '}
+                  {t(LOCATION_KEYS[slot.location])}
                 </p>
               </div>
 
               <span className="text-vellum-400/50 font-display shrink-0 text-[0.58rem] tracking-[0.2em] uppercase">
-                {slot.eventType === 'BAND' ? 'An act' : 'Something to do'}
+                {slot.eventType === 'BAND'
+                  ? t('dashboard.schedule.bandOption')
+                  : t('dashboard.schedule.activityOption')}
               </span>
             </li>
           ))}

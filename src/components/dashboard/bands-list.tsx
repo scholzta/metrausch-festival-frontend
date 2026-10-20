@@ -1,4 +1,5 @@
 import { Pencil } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import { resolveImageUrl } from '@/lib/api.ts'
@@ -12,10 +13,12 @@ interface BandsListProps {
 
 /** Every act on the bill, with a button to change it. */
 export function BandsList({ bands, onEdit, editingId }: BandsListProps) {
+  const { t } = useTranslation()
+
   if (bands.length === 0) {
     return (
       <p className="text-vellum-400/60 mt-4 text-sm italic">
-        Nobody is on the bill yet.
+        {t('dashboard.bands.empty')}
       </p>
     )
   }
@@ -48,9 +51,9 @@ export function BandsList({ bands, onEdit, editingId }: BandsListProps) {
             <p className="text-vellum-400/60 mt-0.5 text-xs">
               {band.genre}
               {band._count?.timetableSlots
-                ? ` · ${band._count.timetableSlots} ${
-                    band._count.timetableSlots === 1 ? 'slot' : 'slots'
-                  }`
+                ? ` · ${t('dashboard.bands.slotCount', {
+                    count: band._count.timetableSlots,
+                  })}`
                 : ''}
             </p>
           </div>
@@ -61,7 +64,7 @@ export function BandsList({ bands, onEdit, editingId }: BandsListProps) {
             className="text-vellum-400/70 hover:text-gold-300 font-display shrink-0 rounded-none text-[0.62rem] tracking-[0.2em] uppercase"
           >
             <Pencil className="size-3.5" />
-            Change
+            {t('dashboard.bands.change')}
           </Button>
         </li>
       ))}

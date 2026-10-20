@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '@/components/layout/page-header'
 import { useApi } from '@/hooks/use-api.ts'
@@ -12,6 +13,7 @@ import { ActivitiesList } from './activities-list'
 import { ActivityForm, type ActivityFormValues } from './activity-form'
 
 export function ActivitiesSection() {
+  const { t } = useTranslation()
   const activities = useApi<{ data: StaffActivity[] }>('/staff/activities')
   const [editing, setEditing] = useState<ActivityFormValues | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -43,15 +45,17 @@ export function ActivitiesSection() {
 
       setNotice(
         editingId
-          ? `${activity.title} has been changed.`
-          : `${activity.title} has been added to the programme.`,
+          ? t('dashboard.activities.changed', { name: activity.title })
+          : t('dashboard.activities.added', { name: activity.title }),
       )
       setEditing(null)
       setEditingId(null)
       activities.reload()
     } catch (caught) {
       setError(
-        caught instanceof ApiError ? caught.reason : 'That did not take hold.',
+        caught instanceof ApiError
+          ? caught.reason
+          : t('dashboard.activities.error'),
       )
     } finally {
       setBusy(false)
@@ -74,9 +78,9 @@ export function ActivitiesSection() {
   return (
     <>
       <PageHeader
-        eyebrow="The Programme"
-        title="Activities"
-        note="Everything that is not a set of music, and a way to change any of it."
+        eyebrow={t('dashboard.activities.eyebrow')}
+        title={t('dashboard.activities.title')}
+        note={t('dashboard.activities.note')}
       />
 
       {notice && (
@@ -110,7 +114,7 @@ export function ActivitiesSection() {
 
       <div className="mt-10">
         <h2 className="font-display text-vellum-100 text-xl tracking-[0.14em] uppercase">
-          The programme
+          {t('dashboard.activities.listHeading')}
         </h2>
         <ActivitiesList
           activities={items}

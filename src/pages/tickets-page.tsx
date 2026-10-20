@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Trash2 } from 'lucide-react'
 
@@ -18,6 +19,8 @@ import { useAuth } from '@/context/auth-context.tsx'
 import { useApi } from '@/hooks/use-api.ts'
 import { useTicketSelection } from '@/hooks/use-ticket-selection.ts'
 import { ApiError } from '@/lib/api.ts'
+import { formatPrice } from '@/lib/merch.ts'
+import { localeFor } from '@/lib/locale.ts'
 import {
   checkoutTickets,
   daysLabel,
@@ -26,6 +29,7 @@ import {
 } from '@/lib/tickets.ts'
 
 export default function TicketsPage() {
+  const { t, i18n } = useTranslation()
   const { user } = useAuth()
   const kinds = useApi<{ data: TicketKind[] }>('/tickets/kinds')
   const mine = useApi<{ data: Ticket[] }>('/tickets/mine')
@@ -50,15 +54,13 @@ export default function TicketsPage() {
       )
 
       selection.clear()
-      setNotice(
-        `${result.tickets.length} ${result.tickets.length === 1 ? 'ticket is' : 'tickets are'} bought. They are waiting for you at the gate.`,
-      )
+      setNotice(t('tickets.boughtNotice', { count: result.tickets.length }))
       mine.reload()
     } catch (caught) {
       setError(
         caught instanceof ApiError
-          ? caught.reason
-          : 'The tickets could not be bought.',
+          ? caught.reasonIn(t)
+          : t('tickets.couldNotBeBought'),
       )
     } finally {
       setBusy(false)
@@ -69,9 +71,9 @@ export default function TicketsPage() {
     <section className="px-6 py-20">
       <div className="mx-auto max-w-4xl">
         <PageHeader
-          eyebrow="The Gate"
-          title="Tickets"
-          note="Choose your tickets, say who they are for, and then pay for them at the gate."
+          eyebrow={t('tickets.eyebrow')}
+          title={t('tickets.title')}
+          note={t('tickets.note')}
         />
 
         {notice && (
@@ -94,19 +96,19 @@ export default function TicketsPage() {
 
         {!user && (
           <p className="text-vellum-400/70 mt-10 text-center text-sm italic">
-            You need an account to buy a ticket.{' '}
+            {t('tickets.needAccount')}{' '}
             <Link
               to="/login"
               className="text-gold-400 underline-offset-4 hover:underline"
             >
-              Sign in
+              {t('auth.signIn')}
             </Link>{' '}
-            or{' '}
+            {t('tickets.or')}{' '}
             <Link
               to="/register"
               className="text-gold-400 underline-offset-4 hover:underline"
             >
-              make one
+              {t('auth.makeOne')}
             </Link>
             .
           </p>
@@ -114,7 +116,7 @@ export default function TicketsPage() {
 
         {/* ── First: choose ──────────────────────────────────────── */}
         <h2 className="font-display text-vellum-100 mt-14 text-2xl tracking-[0.14em] uppercase">
-          First, choose
+          {t('tickets.firstChoose')}
         </h2>
 
         {kinds.loading && (
@@ -141,10 +143,7 @@ export default function TicketsPage() {
                     {kind.name}
                   </CardTitle>
                   <span className="text-gold-300 font-display text-lg">
-                    {(kind.priceCents / 100).toLocaleString('de-DE', {
-                      style: 'currency',
-                      currency: 'EUR',
-                    })}
+                    {formatPrice(kind.priceCents, localeFor(i18n.language))}
                   </span>
                 </div>
                 <CardDescription className="text-vellum-400/70">
@@ -156,14 +155,14 @@ export default function TicketsPage() {
                   variant="outline"
                   className="border-moss-600/50 text-moss-300 font-display rounded-none text-[0.58rem] tracking-[0.2em] uppercase"
                 >
-                  {daysLabel(kind.validDays)}
+                  {daysLabel(kind.validDays, t)}
                 </Badge>
                 <Button
                   onClick={() => selection.add(kind)}
                   disabled={!user}
                   className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 w-full rounded-none border bg-gradient-to-b text-[0.66rem] font-semibold tracking-[0.24em] uppercase"
                 >
-                  Add one
+                  {t('tickets.addOne')}
                 </Button>
               </CardContent>
             </Card>
@@ -172,17 +171,16 @@ export default function TicketsPage() {
 
         {/* ── Then: say who for ───────────────────────────────────── */}
         <h2 className="font-display text-vellum-100 mt-14 text-2xl tracking-[0.14em] uppercase">
-          Then, say who for
+          {t('tickets.thenSayWhoFor')}
         </h2>
 
         <p className="text-vellum-400/70 mt-2 text-sm italic">
-          Every ticket needs the name and the birthdate of the guest who will
-          use it. Nothing is bought until you have finished.
+          {t('tickets.guestDetailsNote')}
         </p>
 
         {selection.lines.length === 0 ? (
           <p className="text-vellum-400/60 mt-6 text-sm italic">
-            You have chosen no tickets yet.
+            {t('tickets.noTicketsChosen')}
           </p>
         ) : (
           <ul className="mt-6 space-y-4">
@@ -197,15 +195,12 @@ export default function TicketsPage() {
                   </p>
                   <div className="flex items-center gap-3">
                     <span className="text-gold-300 font-display text-sm">
-                      {(line.priceCents / 100).toLocaleString('de-DE', {
-                        style: 'currency',
-                        currency: 'EUR',
-                      })}
+                      {formatPrice(line.priceCents, localeFor(i18n.language))}
                     </span>
                     <button
                       type="button"
                       onClick={() => selection.remove(line.id)}
-                      aria-label={`Put the ${line.kindName} back`}
+                      aria-label={t('tickets.putBack', { name: line.kindName })}
                       className="text-vellum-400/50 hover:text-oxblood-300 flex size-7 items-center justify-center"
                     >
                       <Trash2 className="size-4" />
@@ -219,7 +214,7 @@ export default function TicketsPage() {
                       htmlFor={`name-${line.id}`}
                       className="font-display text-vellum-300 text-[0.68rem] tracking-[0.22em] uppercase"
                     >
-                      Name of the guest
+                      {t('tickets.guestName')}
                     </Label>
                     <Input
                       id={`name-${line.id}`}
@@ -232,7 +227,7 @@ export default function TicketsPage() {
                         })
                       }
                       className="border-canopy-700/70 bg-canopy-950/60 text-vellum-100 placeholder:text-vellum-400/40 focus-visible:border-moss-500 focus-visible:ring-moss-500/30 h-11 rounded-none"
-                      placeholder="Who is it for?"
+                      placeholder={t('tickets.guestNamePlaceholder')}
                     />
                   </div>
 
@@ -241,7 +236,7 @@ export default function TicketsPage() {
                       htmlFor={`birthdate-${line.id}`}
                       className="font-display text-vellum-300 text-[0.68rem] tracking-[0.22em] uppercase"
                     >
-                      Birthdate
+                      {t('tickets.birthdate')}
                     </Label>
                     <Input
                       id={`birthdate-${line.id}`}
@@ -268,17 +263,13 @@ export default function TicketsPage() {
             <CardContent className="flex flex-wrap items-center justify-between gap-5 pt-6">
               <div>
                 <p className="font-display text-vellum-400/70 text-[0.66rem] tracking-[0.24em] uppercase">
-                  To pay at the gate
+                  {t('tickets.toPayAtTheGate')}
                 </p>
                 <p className="text-gold-300 font-display mt-1 text-2xl">
-                  {(selection.totalCents / 100).toLocaleString('de-DE', {
-                    style: 'currency',
-                    currency: 'EUR',
-                  })}
+                  {formatPrice(selection.totalCents, localeFor(i18n.language))}
                 </p>
                 <p className="text-vellum-400/50 mt-1 text-xs">
-                  {selection.lines.length}{' '}
-                  {selection.lines.length === 1 ? 'ticket' : 'tickets'}
+                  {t('tickets.ticketCount', { count: selection.lines.length })}
                 </p>
               </div>
 
@@ -288,7 +279,7 @@ export default function TicketsPage() {
                 className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 disabled:border-canopy-700 disabled:from-canopy-800/70 disabled:to-canopy-800/70 disabled:text-gold-300/90 rounded-none border bg-gradient-to-b text-[0.7rem] font-semibold tracking-[0.24em] uppercase disabled:opacity-100"
                 size="lg"
               >
-                {busy ? 'Buying…' : 'Check out'}
+                {busy ? t('tickets.buying') : t('tickets.checkOut')}
               </Button>
             </CardContent>
           </Card>
@@ -296,24 +287,24 @@ export default function TicketsPage() {
 
         {!selection.ready && selection.lines.length > 0 && (
           <p className="text-moss-300/80 mt-3 text-center text-sm italic">
-            Fill in the name and the birthdate of every guest to check out.
+            {t('tickets.fillInGuests')}
           </p>
         )}
 
         {/* ── The tickets that are bought ──────────────────────────── */}
         <h2 className="font-display text-vellum-100 mt-16 text-2xl tracking-[0.14em] uppercase">
-          Your tickets
+          {t('tickets.yourTickets')}
         </h2>
 
         {mine.loading && (
           <p className="text-vellum-400/60 mt-4 text-sm italic">
-            Looking through your tickets…
+            {t('tickets.lookingThroughTickets')}
           </p>
         )}
 
         {!mine.loading && (mine.data?.data ?? []).length === 0 && (
           <p className="text-vellum-400/60 mt-4 text-sm italic">
-            You have no tickets yet.
+            {t('tickets.noTicketsYet')}
           </p>
         )}
 
@@ -328,9 +319,11 @@ export default function TicketsPage() {
                   {ticket.kind.name}
                 </p>
                 <p className="text-vellum-400/60 mt-0.5 text-xs">
-                  {ticket.guestName ?? 'Nobody named'} · code{' '}
+                  {ticket.guestName ?? t('tickets.nobodyNamed')} ·{' '}
+                  {t('tickets.code')}{' '}
                   <span className="text-gold-300">{ticket.code}</span>
-                  {ticket.guestBirthdate && ` · born ${ticket.guestBirthdate}`}
+                  {ticket.guestBirthdate &&
+                    ` · ${t('tickets.born', { date: ticket.guestBirthdate })}`}
                 </p>
               </div>
 
@@ -340,7 +333,7 @@ export default function TicketsPage() {
                     variant="outline"
                     className="border-oxblood-500/50 text-oxblood-300 font-display rounded-none text-[0.54rem] tracking-[0.2em] uppercase"
                   >
-                    Under age
+                    {t('tickets.underAge')}
                   </Badge>
                 )}
                 {ticket.isPaid ? (
@@ -348,14 +341,14 @@ export default function TicketsPage() {
                     variant="outline"
                     className="border-moss-600/50 text-moss-300 font-display rounded-none text-[0.54rem] tracking-[0.2em] uppercase"
                   >
-                    Paid
+                    {t('tickets.paid')}
                   </Badge>
                 ) : (
                   <Badge
                     variant="outline"
                     className="border-gold-700/50 text-gold-300 font-display rounded-none text-[0.54rem] tracking-[0.2em] uppercase"
                   >
-                    Unpaid
+                    {t('tickets.unpaid')}
                   </Badge>
                 )}
                 {ticket.isUsed && (
@@ -363,7 +356,7 @@ export default function TicketsPage() {
                     variant="outline"
                     className="border-moss-600/50 text-moss-300 font-display rounded-none text-[0.54rem] tracking-[0.2em] uppercase"
                   >
-                    Used
+                    {t('tickets.used')}
                   </Badge>
                 )}
               </div>

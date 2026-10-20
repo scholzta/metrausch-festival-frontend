@@ -1,4 +1,5 @@
 import { ShoppingBag } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -11,6 +12,7 @@ import { useApi } from '@/hooks/use-api.ts'
 import { type MerchItem } from '@/lib/merch.ts'
 
 export default function MerchPage() {
+  const { t } = useTranslation()
   const { data, loading, error } = useApi<{ data: MerchItem[] }>('/merch')
   const { count, setOpen } = useBasket()
 
@@ -20,9 +22,9 @@ export default function MerchPage() {
     <section className="px-6 py-20">
       <div className="mx-auto max-w-6xl">
         <PageHeader
-          eyebrow="The Merchant's Stall"
-          title="Merch"
-          note="Take something home from the wood."
+          eyebrow={t('merch.eyebrow')}
+          title={t('merch.title')}
+          note={t('merch.note')}
         />
 
         <div className="mt-8 flex justify-center">
@@ -31,7 +33,9 @@ export default function MerchPage() {
             className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 rounded-none border bg-gradient-to-b text-[0.68rem] font-semibold tracking-[0.24em] uppercase"
           >
             <ShoppingBag className="size-4" />
-            {count === 0 ? 'Your basket is empty' : `Your basket (${count})`}
+            {count === 0
+              ? t('merch.basketEmpty')
+              : t('merch.basketWithCount', { count })}
           </Button>
         </div>
 
@@ -49,7 +53,7 @@ export default function MerchPage() {
 
         {!loading && !error && items.length === 0 && (
           <p className="text-vellum-400/60 mt-12 text-center text-sm italic">
-            The stall is bare for now. Come back when the carts arrive.
+            {t('merch.empty')}
           </p>
         )}
 
@@ -62,12 +66,12 @@ export default function MerchPage() {
         )}
 
         <p className="text-vellum-400/50 mt-10 text-center text-sm italic">
-          Every order is waiting for you at the stall.{' '}
+          {t('merch.collectionNote')}{' '}
           <Badge
             variant="outline"
             className="border-moss-600/50 text-moss-300 font-display rounded-none text-[0.58rem] tracking-[0.2em] uppercase"
           >
-            Pay on collection
+            {t('merch.payOnCollection')}
           </Badge>
         </p>
       </div>

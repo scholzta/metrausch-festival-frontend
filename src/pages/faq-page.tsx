@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 import {
   Accordion,
   AccordionContent,
@@ -9,6 +11,7 @@ import { useApi } from '@/hooks/use-api.ts'
 import type { FaqItem } from '@/lib/faq.ts'
 
 export default function FaqPage() {
+  const { t } = useTranslation()
   const { data, loading, error } = useApi<{ data: FaqItem[] }>('/faq')
 
   const items = data?.data ?? []
@@ -17,14 +20,14 @@ export default function FaqPage() {
     <section className="px-6 py-20">
       <div className="mx-auto max-w-3xl">
         <PageHeader
-          eyebrow="The Codex"
-          title="Questions"
-          note="What people ask, and what the answer is."
+          eyebrow={t('faq.eyebrow')}
+          title={t('faq.title')}
+          note={t('faq.note')}
         />
 
         {loading && (
           <p className="text-vellum-400/60 mt-12 text-center text-sm italic">
-            Turning the pages…
+            {t('faq.turningThePages')}
           </p>
         )}
 
@@ -34,7 +37,7 @@ export default function FaqPage() {
 
         {!loading && !error && items.length === 0 && (
           <p className="text-vellum-400/60 mt-12 text-center text-sm italic">
-            Nothing has been written down yet.
+            {t('faq.nothingWritten')}
           </p>
         )}
 

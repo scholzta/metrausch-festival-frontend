@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageHeader } from '@/components/layout/page-header'
 import { useApi } from '@/hooks/use-api.ts'
 import type { ListResponse } from '@/lib/api.ts'
+import { LOCATION_KEYS } from '@/lib/programme.ts'
+import { localeFor } from '@/lib/locale.ts'
 
 interface TimetableSlot {
   id: string
@@ -16,15 +19,8 @@ interface TimetableSlot {
   activity: { id: string; title: string; category: string | null } | null
 }
 
-const LOCATION_NAMES: Record<string, string> = {
-  MAIN_STAGE: 'Main Stage',
-  ACTIVITY_AREA_1: 'Activity Area I',
-  CAMPGROUND: 'Campground',
-  TAVERN: 'Tavern',
-}
-
-function formatTime(iso: string) {
-  return new Date(iso).toLocaleTimeString('en-GB', {
+function formatTime(iso: string, locale: string) {
+  return new Date(iso).toLocaleTimeString(locale, {
     hour: '2-digit',
     minute: '2-digit',
     timeZone: 'UTC',
@@ -35,14 +31,14 @@ function dayOf(iso: string) {
   return iso.slice(0, 10)
 }
 
-function dayLabel(iso: string) {
+function dayLabel(iso: string, locale: string) {
   const date = new Date(iso)
   return {
-    day: date.toLocaleDateString('en-GB', {
+    day: date.toLocaleDateString(locale, {
       weekday: 'long',
       timeZone: 'UTC',
     }),
-    date: date.toLocaleDateString('en-GB', {
+    date: date.toLocaleDateString(locale, {
       day: 'numeric',
       month: 'long',
       timeZone: 'UTC',
@@ -51,6 +47,7 @@ function dayLabel(iso: string) {
 }
 
 export default function TimetablePage() {
+  const { t, i18n } = useTranslation()
   const { data, loading, error } = useApi<ListResponse<TimetableSlot>>(
     '/timetable?limit=200',
   )
@@ -62,6 +59,11 @@ export default function TimetablePage() {
     () => [...new Set(slots.map((slot) => slot.location))],
     [slots],
   )
+
+  const locationName = (name: string) => {
+    const key = LOCATION_KEYS[name as keyof typeof LOCATION_KEYS]
+    return key ? t(key) : name
+  }
 
   const byDay = useMemo(() => {
     const visible = location
@@ -83,28 +85,31 @@ export default function TimetablePage() {
     <section className="px-6 py-20">
       <div className="mx-auto max-w-5xl">
         <PageHeader
-          eyebrow="The Hourly Reckoning"
-          title="Timetable"
+          eyebrow={t('timetable.eyebrow')}
+          title={t('timetable.title')}
           note={
             loading
-              ? 'Reading the hour…'
+              ? t('timetable.readingTheHour')
               : error
                 ? error
-                : `${slots.length} entries across ${byDay.length} days`
+                : t('timetable.entriesAcrossDays', {
+                    slots: slots.length,
+                    days: byDay.length,
+                  })
           }
         />
 
         {locations.length > 0 && (
           <div className="mt-12 flex flex-wrap items-center justify-center gap-2">
             <LocationChip
-              label="Everywhere"
+              label={t('timetable.everywhere')}
               active={location === null}
               onClick={() => setLocation(null)}
             />
             {locations.map((name) => (
               <LocationChip
                 key={name}
-                label={LOCATION_NAMES[name] ?? name}
+                label={locationName(name)}
                 active={location === name}
                 onClick={() => setLocation(location === name ? null : name)}
               />
@@ -122,13 +127,16 @@ export default function TimetablePage() {
 
         {!loading && !error && byDay.length === 0 && (
           <p className="text-vellum-400/60 mt-16 text-center text-sm italic">
-            Nothing is written in the book for that.
+            {t('timetable.empty')}
           </p>
         )}
 
         <div className="mt-12 space-y-14">
           {byDay.map(([day, daySlots]) => {
-            const label = dayLabel(daySlots[0]?.startTime ?? day)
+            const label = dayLabel(
+              daySlots[0]?.startTime ?? day,
+              localeFor(i18n.language),
+            )
 
             return (
               <div key={day}>
@@ -153,14 +161,14 @@ export default function TimetablePage() {
                             {slot.band?.name ?? slot.activity?.title}
                           </CardTitle>
                           <span className="text-moss-300 font-display text-[0.66rem] tracking-[0.2em] uppercase">
-                            {LOCATION_NAMES[slot.location] ?? slot.location}
+                            {locationName(slot.location)}
                           </span>
                         </div>
                       </CardHeader>
                       <CardContent>
                         <p className="text-vellum-400/70 text-sm">
-                          {formatTime(slot.startTime)} –{' '}
-                          {formatTime(slot.endTime)}
+                          {formatTime(slot.startTime, localeFor(i18n.language))}{' '}
+                          – {formatTime(slot.endTime, localeFor(i18n.language))}
                           {slot.band?.genre && (
                             <span className="text-vellum-400/50">
                               {' '}

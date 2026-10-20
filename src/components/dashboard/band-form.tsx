@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -49,6 +50,7 @@ export function BandForm({
   onCancel,
   onError,
 }: BandFormProps) {
+  const { t } = useTranslation()
   const [form, setForm] = useState<BandFormValues>(editing ?? emptyBand)
   const [lastEditing, setLastEditing] = useState(editing)
 
@@ -65,12 +67,14 @@ export function BandForm({
     <Card className="border-canopy-700/70 bg-canopy-900/50 rounded-none">
       <CardHeader>
         <CardTitle className="font-display text-vellum-100 text-lg tracking-[0.14em] uppercase">
-          {editing ? 'Change this act' : 'A new act'}
+          {editing
+            ? t('dashboard.bands.form.editTitle')
+            : t('dashboard.bands.form.newTitle')}
         </CardTitle>
         <CardDescription className="text-vellum-400/70">
           {editing
-            ? 'Save the changes and the line-up is updated.'
-            : 'Name and genre are all that is needed. The rest can wait.'}
+            ? t('dashboard.bands.form.editNote')
+            : t('dashboard.bands.form.newNote')}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -89,7 +93,7 @@ export function BandForm({
           />
 
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="Name" id="band-name">
+            <Field label={t('dashboard.bands.form.nameLabel')} id="band-name">
               <Input
                 id="band-name"
                 required
@@ -97,11 +101,11 @@ export function BandForm({
                 value={form.name}
                 onChange={(event) => set('name')(event.target.value)}
                 className={fieldClass}
-                placeholder="Who is playing?"
+                placeholder={t('dashboard.bands.form.namePlaceholder')}
               />
             </Field>
 
-            <Field label="Genre" id="band-genre">
+            <Field label={t('dashboard.bands.form.genreLabel')} id="band-genre">
               <Input
                 id="band-genre"
                 required
@@ -109,12 +113,15 @@ export function BandForm({
                 value={form.genre}
                 onChange={(event) => set('genre')(event.target.value)}
                 className={fieldClass}
-                placeholder="Techno"
+                placeholder={t('dashboard.bands.form.genrePlaceholder')}
               />
             </Field>
           </div>
 
-          <Field label="Description" id="band-description">
+          <Field
+            label={t('dashboard.bands.form.descriptionLabel')}
+            id="band-description"
+          >
             <Textarea
               id="band-description"
               rows={3}
@@ -122,39 +129,48 @@ export function BandForm({
               value={form.description}
               onChange={(event) => set('description')(event.target.value)}
               className={textareaClass}
-              placeholder="A few words about them."
+              placeholder={t('dashboard.bands.form.descriptionPlaceholder')}
             />
           </Field>
 
           <div className="grid gap-5 sm:grid-cols-3">
-            <Field label="Spotify" id="band-spotify">
+            <Field
+              label={t('dashboard.bands.form.spotifyLabel')}
+              id="band-spotify"
+            >
               <Input
                 id="band-spotify"
                 type="url"
                 value={form.spotifyUrl}
                 onChange={(event) => set('spotifyUrl')(event.target.value)}
                 className={fieldClass}
-                placeholder="https://…"
+                placeholder={t('dashboard.bands.form.urlPlaceholder')}
               />
             </Field>
-            <Field label="Bandcamp" id="band-bandcamp">
+            <Field
+              label={t('dashboard.bands.form.bandcampLabel')}
+              id="band-bandcamp"
+            >
               <Input
                 id="band-bandcamp"
                 type="url"
                 value={form.bandcampUrl}
                 onChange={(event) => set('bandcampUrl')(event.target.value)}
                 className={fieldClass}
-                placeholder="https://…"
+                placeholder={t('dashboard.bands.form.urlPlaceholder')}
               />
             </Field>
-            <Field label="Website" id="band-website">
+            <Field
+              label={t('dashboard.bands.form.websiteLabel')}
+              id="band-website"
+            >
               <Input
                 id="band-website"
                 type="url"
                 value={form.websiteUrl}
                 onChange={(event) => set('websiteUrl')(event.target.value)}
                 className={fieldClass}
-                placeholder="https://…"
+                placeholder={t('dashboard.bands.form.urlPlaceholder')}
               />
             </Field>
           </div>
@@ -167,10 +183,10 @@ export function BandForm({
               size="lg"
             >
               {busy
-                ? 'Writing…'
+                ? t('dashboard.bands.form.writing')
                 : editing
-                  ? 'Save the changes'
-                  : 'Put them on the bill'}
+                  ? t('dashboard.bands.form.save')
+                  : t('dashboard.bands.form.create')}
             </Button>
 
             {editing && (
@@ -180,7 +196,7 @@ export function BandForm({
                 variant="ghost"
                 className="text-vellum-400/70 hover:text-gold-300 font-display rounded-none text-[0.68rem] tracking-[0.24em] uppercase"
               >
-                Leave it be
+                {t('dashboard.bands.form.leave')}
               </Button>
             )}
           </div>

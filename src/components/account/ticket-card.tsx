@@ -1,12 +1,16 @@
+import { useTranslation } from 'react-i18next'
+
 import { Badge } from '@/components/ui/badge'
 import { isStillValid, validDaysLabel } from '@/lib/festival.ts'
 import type { Ticket } from '@/lib/tickets.ts'
+import { localeFor } from '@/lib/locale.ts'
 
 /**
  * A single ticket, as it is kept in the vault: what kind it is, who it is
  * for, whether it is still good, and whether it has been paid for.
  */
 export function TicketCard({ ticket }: { ticket: Ticket }) {
+  const { t, i18n } = useTranslation()
   const stillValid = isStillValid(ticket.kind.validDays)
 
   return (
@@ -17,7 +21,7 @@ export function TicketCard({ ticket }: { ticket: Ticket }) {
             {ticket.kind.name}
           </p>
           <p className="text-vellum-400/70 mt-1 text-sm">
-            {validDaysLabel(ticket.kind.validDays)}
+            {validDaysLabel(ticket.kind.validDays, t)}
           </p>
         </div>
 
@@ -29,7 +33,7 @@ export function TicketCard({ ticket }: { ticket: Ticket }) {
               : 'border-gold-700/50 text-gold-300'
           }`}
         >
-          {ticket.isPaid ? 'Paid' : 'Not paid'}
+          {ticket.isPaid ? t('tickets.paid') : t('tickets.notPaid')}
         </Badge>
       </div>
 
@@ -37,45 +41,53 @@ export function TicketCard({ ticket }: { ticket: Ticket }) {
       <div className="border-canopy-800/80 relative border-t border-dashed px-5" />
 
       <dl className="grid gap-x-6 gap-y-3 p-5 sm:grid-cols-2">
-        <Row label="Guest">
-          {ticket.guestName ?? 'Nobody named'}
+        <Row label={t('tickets.guest')}>
+          {ticket.guestName ?? t('tickets.nobodyNamed')}
           {ticket.underAge && (
             <Badge
               variant="outline"
               className="border-oxblood-500/50 text-oxblood-300 font-display ml-2 rounded-none text-[0.54rem] tracking-[0.2em] uppercase"
             >
-              Under age
+              {t('tickets.underAge')}
             </Badge>
           )}
         </Row>
 
         {ticket.guestBirthdate && (
-          <Row label="Born">{ticket.guestBirthdate}</Row>
+          <Row label={t('tickets.bornLabel')}>{ticket.guestBirthdate}</Row>
         )}
 
-        <Row label="Still valid">
+        <Row label={t('tickets.stillValid')}>
           {stillValid ? (
-            <span className="text-moss-300">Yes</span>
+            <span className="text-moss-300">{t('common.yes')}</span>
           ) : (
-            <span className="text-oxblood-300">No — the day has passed</span>
+            <span className="text-oxblood-300">
+              {t('tickets.dayHasPassed')}
+            </span>
           )}
         </Row>
 
-        <Row label="Used">
+        <Row label={t('tickets.usedLabel')}>
           {ticket.isUsed ? (
             <span className="text-moss-300">
-              Yes{ticket.usedAt ? `, on ${formatDate(ticket.usedAt)}` : ''}
+              {ticket.usedAt
+                ? t('tickets.yesOn', {
+                    date: formatDate(ticket.usedAt, localeFor(i18n.language)),
+                  })
+                : t('common.yes')}
             </span>
           ) : (
-            <span className="text-vellum-400/70">Not yet</span>
+            <span className="text-vellum-400/70">{t('tickets.notYet')}</span>
           )}
         </Row>
 
         {ticket.paidAt && (
-          <Row label="Paid on">{formatDate(ticket.paidAt)}</Row>
+          <Row label={t('tickets.paidOn')}>
+            {formatDate(ticket.paidAt, localeFor(i18n.language))}
+          </Row>
         )}
 
-        <Row label="Code">
+        <Row label={t('tickets.codeLabel')}>
           <span className="text-gold-300">{ticket.code}</span>
         </Row>
       </dl>
@@ -100,8 +112,8 @@ function Row({
   )
 }
 
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-GB', {
+function formatDate(iso: string, locale: string) {
+  return new Date(iso).toLocaleDateString(locale, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',

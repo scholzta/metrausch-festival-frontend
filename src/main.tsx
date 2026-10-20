@@ -8,6 +8,10 @@ import { AuthProvider } from '@/context/auth-context.tsx'
 import { BasketProvider } from '@/context/basket-context.tsx'
 import { router } from '@/router.tsx'
 
+// The translations are set up before anything is drawn, so no page ever
+// shows a bare key.
+import '@/i18n'
+
 import './index.css'
 
 const rootElement = document.getElementById('root')

@@ -1,7 +1,10 @@
+import { useTranslation } from 'react-i18next'
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageHeader } from '@/components/layout/page-header'
 import { useApi } from '@/hooks/use-api.ts'
+import { localeFor } from '@/lib/locale.ts'
 
 interface FestivalLocation {
   location: string
@@ -12,6 +15,7 @@ interface FestivalLocation {
 }
 
 export default function StagesPage() {
+  const { t, i18n } = useTranslation()
   const { data, loading, error } = useApi<{ data: FestivalLocation[] }>(
     '/locations',
   )
@@ -22,14 +26,16 @@ export default function StagesPage() {
     <section className="px-6 py-20">
       <div className="mx-auto max-w-5xl">
         <PageHeader
-          eyebrow="The Four Quarters"
-          title="Stages"
+          eyebrow={t('stages.eyebrow')}
+          title={t('stages.title')}
           note={
             loading
-              ? 'Walking the paths…'
+              ? t('stages.walkingThePaths')
               : error
                 ? error
-                : `${locations.length} places where the sound comes from`
+                : t('stages.placesWhereSoundComesFrom', {
+                    count: locations.length,
+                  })
           }
         />
 
@@ -55,8 +61,7 @@ export default function StagesPage() {
                       {place.name}
                     </CardTitle>
                     <span className="text-moss-300 font-display text-[0.66rem] tracking-[0.2em] uppercase">
-                      {place.slotCount}{' '}
-                      {place.slotCount === 1 ? 'entry' : 'entries'}
+                      {t('stages.entryCount', { count: place.slotCount })}
                     </span>
                   </div>
                 </CardHeader>
@@ -66,7 +71,11 @@ export default function StagesPage() {
                   </p>
                   {place.capacity !== null && (
                     <p className="text-vellum-400/50 font-display text-[0.62rem] tracking-[0.24em] uppercase">
-                      Holds {place.capacity.toLocaleString('en-GB')}
+                      {t('stages.holds', {
+                        count: new Intl.NumberFormat(
+                          localeFor(i18n.language),
+                        ).format(place.capacity),
+                      })}
                     </p>
                   )}
                 </CardContent>

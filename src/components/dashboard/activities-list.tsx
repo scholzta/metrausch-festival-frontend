@@ -1,4 +1,5 @@
 import { Pencil } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import { resolveImageUrl } from '@/lib/api.ts'
@@ -16,10 +17,12 @@ export function ActivitiesList({
   onEdit,
   editingId,
 }: ActivitiesListProps) {
+  const { t } = useTranslation()
+
   if (activities.length === 0) {
     return (
       <p className="text-vellum-400/60 mt-4 text-sm italic">
-        Nothing else is on the programme yet.
+        {t('dashboard.activities.empty')}
       </p>
     )
   }
@@ -50,11 +53,11 @@ export function ActivitiesList({
               {activity.title}
             </p>
             <p className="text-vellum-400/60 mt-0.5 text-xs">
-              {activity.category ?? 'Uncategorised'}
+              {activity.category ?? t('dashboard.activities.uncategorised')}
               {activity._count?.timetableSlots
-                ? ` · ${activity._count.timetableSlots} ${
-                    activity._count.timetableSlots === 1 ? 'slot' : 'slots'
-                  }`
+                ? ` · ${t('dashboard.activities.slotCount', {
+                    count: activity._count.timetableSlots,
+                  })}`
                 : ''}
             </p>
           </div>
@@ -65,7 +68,7 @@ export function ActivitiesList({
             className="text-vellum-400/70 hover:text-gold-300 font-display shrink-0 rounded-none text-[0.62rem] tracking-[0.2em] uppercase"
           >
             <Pencil className="size-3.5" />
-            Change
+            {t('dashboard.activities.change')}
           </Button>
         </li>
       ))}

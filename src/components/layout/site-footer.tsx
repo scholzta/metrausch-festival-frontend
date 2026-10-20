@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { OrnamentRule } from './ornament-rule'
@@ -5,6 +6,8 @@ import { navigation } from '@/config/navigation'
 import { site } from '@/config/site'
 
 export function SiteFooter() {
+  const { t } = useTranslation()
+
   return (
     <footer className="border-canopy-800 relative overflow-hidden border-t px-6 py-14">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 text-center">
@@ -13,7 +16,7 @@ export function SiteFooter() {
           {site.name} · {site.location.city}
         </p>
         <nav
-          aria-label="Footer"
+          aria-label={t('nav.footer')}
           className="mt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2"
         >
           {navigation.map((item) => (
@@ -22,7 +25,7 @@ export function SiteFooter() {
               to={item.to}
               className="text-vellum-400/50 font-display hover:text-gold-300 text-[0.62rem] tracking-[0.26em] uppercase transition-colors"
             >
-              {item.label}
+              {t(item.labelKey)}
             </Link>
           ))}
         </nav>
