@@ -15,6 +15,8 @@ export const runeGlyphs = {
   ingwaz: 'M6 3 9.5 12 6 21 2.5 12Z',
   /** Wunjo — the banner. */
   wunjo: 'M4 3h8v7l-4 3-4-3V3ZM4 14v7',
+  /** Hagalaz — the hail. */
+  hagalaz: 'M4 3v18M12 3v18M4 3l8 18',
 } as const
 
 export type RuneName = keyof typeof runeGlyphs

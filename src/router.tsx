@@ -5,6 +5,7 @@ import { RootLayout } from '@/components/layout/root-layout.tsx'
 import { ActivitiesSection } from '@/components/dashboard/activities-section'
 import { BandsSection } from '@/components/dashboard/bands-section'
 import { DashboardShell } from '@/components/dashboard/dashboard-shell'
+import { FaqSection } from '@/components/dashboard/faq-section'
 import { MerchOrdersSection } from '@/components/dashboard/merch-orders-section'
 import { MerchandiseSection } from '@/components/dashboard/merchandise-section'
 import { ScheduleSection } from '@/components/dashboard/schedule-section'
@@ -12,6 +13,7 @@ import { TicketOrdersSection } from '@/components/dashboard/ticket-orders-sectio
 import AccountPage from '@/pages/account-page.tsx'
 import AdminPage from '@/pages/admin-page.tsx'
 import AuthCallbackPage from '@/pages/auth-callback-page.tsx'
+import FaqPage from '@/pages/faq-page.tsx'
 import GrimoirePage from '@/pages/grimoire-page.tsx'
 import HomePage from '@/pages/home-page.tsx'
 import LineupPage from '@/pages/lineup-page.tsx'
@@ -34,6 +36,7 @@ export const router = createBrowserRouter([
       { path: 'stages', element: <StagesPage /> },
       { path: 'merch', element: <MerchPage /> },
       { path: 'tickets', element: <TicketsPage /> },
+      { path: 'faq', element: <FaqPage /> },
       { path: 'grimoire', element: <GrimoirePage /> },
 
       { path: 'login', element: <LoginPage /> },
@@ -69,6 +72,7 @@ export const router = createBrowserRouter([
           { path: 'activities', element: <ActivitiesSection /> },
           { path: 'merchandise', element: <MerchandiseSection /> },
           { path: 'schedule', element: <ScheduleSection /> },
+          { path: 'faq', element: <FaqSection /> },
         ],
       },
 

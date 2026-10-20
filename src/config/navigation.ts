@@ -14,5 +14,6 @@ export const navigation: NavItem[] = [
   { label: 'Tickets', to: '/tickets', rune: 'jera' },
   { label: 'Stages', to: '/stages', rune: 'mannaz' },
   { label: 'Merch', to: '/merch', rune: 'ingwaz' },
+  { label: 'FAQ', to: '/faq', rune: 'hagalaz' },
   { label: 'Grimoire', to: '/grimoire', rune: 'wunjo' },
 ]

@@ -9,6 +9,7 @@ const items = [
   { label: 'Activities', to: '/dashboard/activities', rune: 'mannaz' },
   { label: 'Merchandise', to: '/dashboard/merchandise', rune: 'ingwaz' },
   { label: 'Schedule', to: '/dashboard/schedule', rune: 'wunjo' },
+  { label: 'FAQ', to: '/dashboard/faq', rune: 'hagalaz' },
 ] as const
 
 export function DashboardNav() {

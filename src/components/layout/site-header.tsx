@@ -48,7 +48,7 @@ export function SiteHeader() {
 
         <nav
           aria-label="Primary"
-          className="relative mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-6 lg:px-8"
+          className="relative mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-6 lg:px-8 xl:gap-6"
         >
           {/* ── Sigil and wordmark ─────────────────────────────────── */}
           <Link
@@ -71,16 +71,21 @@ export function SiteHeader() {
           </Link>
 
           {/* ── The written words ──────────────────────────────────── */}
-          <ul className="hidden items-center lg:flex">
+          {/*
+            Seven entries do not fit beside the wordmark and the account
+            menu on a narrow screen, so the written words step aside for the
+            sheet menu until there is room for them.
+          */}
+          <ul className="hidden items-center xl:flex">
             {navigation.map((item, index) => (
               <li key={item.to} className="flex items-center">
                 {index > 0 && (
-                  <BranchDivider className="text-moss-500/70 h-6 w-4" />
+                  <BranchDivider className="text-moss-500/70 h-6 w-3.5" />
                 )}
                 <NavLink
                   to={item.to}
                   className={({ isActive }) =>
-                    `group font-display focus-visible:outline-gold-400 relative px-5 py-2 text-[0.7rem] font-medium tracking-[0.26em] uppercase transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 ${
+                    `group font-display focus-visible:outline-gold-400 relative px-3.5 py-2 text-[0.7rem] font-medium tracking-[0.17em] uppercase transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 ${
                       isActive
                         ? 'text-gold-300 drop-shadow-[0_0_10px_rgba(212,175,55,0.4)]'
                         : 'text-vellum-300/75 hover:text-gold-300 hover:drop-shadow-[0_0_10px_rgba(212,175,55,0.45)]'
@@ -121,7 +126,7 @@ export function SiteHeader() {
                   variant="outline"
                   size="icon"
                   aria-label="Open the menu"
-                  className="border-moss-600/50 bg-canopy-900/70 text-gold-400 hover:border-moss-400 hover:bg-canopy-800 hover:text-gold-200 rounded-none lg:hidden"
+                  className="border-moss-600/50 bg-canopy-900/70 text-gold-400 hover:border-moss-400 hover:bg-canopy-800 hover:text-gold-200 rounded-none xl:hidden"
                 >
                   <Menu className="size-5" />
                 </Button>
