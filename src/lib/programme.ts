@@ -29,6 +29,27 @@ export interface ProgrammeOptions {
   activities: ActivityOption[]
 }
 
+export interface StaffBand {
+  id: string
+  name: string
+  genre: string
+  description: string | null
+  imageUrl: string | null
+  spotifyUrl: string | null
+  bandcampUrl: string | null
+  websiteUrl: string | null
+  _count: { timetableSlots: number }
+}
+
+export interface StaffActivity {
+  id: string
+  title: string
+  category: string | null
+  description: string | null
+  imageUrl: string | null
+  _count: { timetableSlots: number }
+}
+
 export interface CreatedBand {
   id: string
   name: string
@@ -85,6 +106,62 @@ export async function createActivity(input: {
     '/staff/activities',
     {
       method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    },
+  )
+  return response.data
+}
+
+/** Everything on the bill, for the staff. */
+export async function fetchStaffBands(): Promise<StaffBand[]> {
+  const response = await apiFetch<{ data: StaffBand[] }>('/staff/bands')
+  return response.data
+}
+
+/** Everything on the programme, for the staff. */
+export async function fetchStaffActivities(): Promise<StaffActivity[]> {
+  const response = await apiFetch<{ data: StaffActivity[] }>(
+    '/staff/activities',
+  )
+  return response.data
+}
+
+/** Changes an act. */
+export async function updateBand(
+  id: string,
+  input: {
+    name?: string
+    genre?: string
+    description?: string
+    imageUrl?: string
+    spotifyUrl?: string
+    bandcampUrl?: string
+    websiteUrl?: string
+  },
+): Promise<CreatedBand> {
+  const response = await apiFetch<{ data: CreatedBand }>(`/staff/bands/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  return response.data
+}
+
+/** Changes an activity. */
+export async function updateActivity(
+  id: string,
+  input: {
+    title?: string
+    category?: string
+    description?: string
+    imageUrl?: string
+  },
+): Promise<CreatedActivity> {
+  const response = await apiFetch<{ data: CreatedActivity }>(
+    `/staff/activities/${id}`,
+    {
+      method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input),
     },

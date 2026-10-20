@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Pencil } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -34,8 +35,10 @@ export default function MerchAdminPage() {
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
 
   const items = merch.data?.data ?? []
+  const editingItem = items.find((item) => item.id === editingId) ?? null
 
   async function onCreate(input: {
     name: string
@@ -51,8 +54,16 @@ export default function MerchAdminPage() {
     setBusy(true)
 
     try {
-      const created = await createMerch(input)
-      setNotice(`${created.name} is on the stall.`)
+      const created = editingId
+        ? await updateMerch(editingId, input)
+        : await createMerch(input)
+
+      setNotice(
+        editingId
+          ? `${created.name} has been changed.`
+          : `${created.name} is on the stall.`,
+      )
+      setEditingId(null)
       merch.reload()
     } catch (caught) {
       setError(
@@ -103,7 +114,13 @@ export default function MerchAdminPage() {
           </p>
         )}
 
-        <NewMerchForm busy={busy} onError={setError} onSubmit={onCreate} />
+        <NewMerchForm
+          busy={busy}
+          editing={editingItem}
+          onError={setError}
+          onCancel={() => setEditingId(null)}
+          onSubmit={onCreate}
+        />
 
         {/* ── What is on the stall ────────────────────────────────── */}
         <h2 className="font-display text-vellum-100 mt-16 text-2xl tracking-[0.14em] uppercase">
@@ -171,6 +188,20 @@ export default function MerchAdminPage() {
 
               <Button
                 variant="ghost"
+                onClick={() => {
+                  setEditingId(item.id)
+                  setNotice(null)
+                  setError(null)
+                  window.scrollTo({ top: 0, behavior: 'smooth' })
+                }}
+                className="text-vellum-400/70 hover:text-gold-300 font-display shrink-0 rounded-none text-[0.62rem] tracking-[0.2em] uppercase"
+              >
+                <Pencil className="size-3.5" />
+                Change
+              </Button>
+
+              <Button
+                variant="ghost"
                 onClick={() => onToggle(item)}
                 className="text-vellum-400/70 hover:text-gold-300 font-display shrink-0 rounded-none text-[0.62rem] tracking-[0.2em] uppercase"
               >
@@ -186,11 +217,15 @@ export default function MerchAdminPage() {
 
 function NewMerchForm({
   busy,
+  editing,
   onError,
+  onCancel,
   onSubmit,
 }: {
   busy: boolean
+  editing: MerchItemWithCounts | null
   onError: (message: string) => void
+  onCancel: () => void
   onSubmit: (input: {
     name: string
     description?: string
@@ -201,15 +236,14 @@ function NewMerchForm({
     isActive: boolean
   }) => void
 }) {
-  const [form, setForm] = useState({
-    name: '',
-    description: '',
-    price: '',
-    imageUrl: '',
-    sizes: '',
-    colors: '',
-    isActive: true,
-  })
+  const [form, setForm] = useState(() => toFormValues(editing))
+  const [lastEditing, setLastEditing] = useState(editing)
+
+  // When a different ware is picked for editing, start again from its values.
+  if (editing !== lastEditing) {
+    setLastEditing(editing)
+    setForm(toFormValues(editing))
+  }
 
   const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) =>
     setForm((current) => ({ ...current, [key]: value }))
@@ -224,10 +258,12 @@ function NewMerchForm({
     <Card className="border-canopy-700/70 bg-canopy-900/50 mt-10 rounded-none">
       <CardHeader>
         <CardTitle className="font-display text-vellum-100 text-lg tracking-[0.14em] uppercase">
-          A new ware
+          {editing ? 'Change this ware' : 'A new ware'}
         </CardTitle>
         <CardDescription className="text-vellum-400/70">
-          A name and a price. Sizes and colours are only if the thing has them.
+          {editing
+            ? 'Save the changes and the stall is updated.'
+            : 'A name and a price. Sizes and colours are only if the thing has them.'}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -353,10 +389,38 @@ function NewMerchForm({
             className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 w-full rounded-none border bg-gradient-to-b text-[0.7rem] font-semibold tracking-[0.24em] uppercase"
             size="lg"
           >
-            {busy ? 'Writing…' : 'Put it on the stall'}
+            {busy
+              ? 'Writing…'
+              : editing
+                ? 'Save the changes'
+                : 'Put it on the stall'}
           </Button>
+
+          {editing && (
+            <Button
+              type="button"
+              onClick={onCancel}
+              variant="ghost"
+              className="text-vellum-400/70 hover:text-gold-300 font-display mt-3 w-full rounded-none text-[0.68rem] tracking-[0.24em] uppercase"
+            >
+              Leave it be
+            </Button>
+          )}
         </form>
       </CardContent>
     </Card>
   )
+}
+
+/** The form's values for a ware, or a blank one for a new ware. */
+function toFormValues(item: MerchItemWithCounts | null) {
+  return {
+    name: item?.name ?? '',
+    description: item?.description ?? '',
+    price: item ? (item.priceCents / 100).toFixed(2).replace('.', ',') : '',
+    imageUrl: item?.imageUrl ?? '',
+    sizes: item?.availableSizes.join(', ') ?? '',
+    colors: item?.availableColors.join(', ') ?? '',
+    isActive: item?.isActive ?? true,
+  }
 }

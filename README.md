@@ -103,7 +103,8 @@ README.
 Moderators and admins have two pages for building the programme, reached from
 "The gate" in the user menu.
 
-**`/moderation/programme`** — put something on the bill:
+**`/moderation/programme`** — put something on the bill, or change what is
+already there:
 
 - **An act** — a new band. Name and genre are all that is needed; links and
   a description can be added.
@@ -114,6 +115,9 @@ address of one that is already online. Uploads go to
 `POST /api/staff/uploads`, which answers with the path of the stored file.
 In development the Vite dev server proxies `/uploads` to the API as well as
 `/api`, so a picture stored by the backend is found at the same address.
+
+Below the form is everything already on the programme. **Change** puts an
+item into the form to be edited, and the form saves over it in place.
 
 **`/moderation/schedule`** — a time and a place. Pick an act or an activity,
 one of the four stages, a day, and a start and end time.
@@ -138,8 +142,8 @@ handed over at the stall, so an order is marked `PENDING` until a moderator
 marks it collected.
 
 `/moderation/merch` is where staff add wares — name, price, picture, and the
-sizes and colours as comma-separated lists — and take down the ones that are
-gone.
+sizes and colours as comma-separated lists — change them, and take down the
+ones that are gone.
 
 ## Scripts
 
