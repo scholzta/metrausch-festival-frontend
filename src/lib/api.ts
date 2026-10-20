@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next'
 
 import { env } from './env.ts'
+import type { Translations } from './localised.ts'
 import { readToken } from './token.ts'
 
 /**
@@ -172,6 +173,8 @@ export interface Band {
   name: string
   genre: string
   description: string | null
+  /** The description in the other languages. */
+  translations?: Translations
   imageUrl: string | null
   spotifyUrl: string | null
   bandcampUrl: string | null

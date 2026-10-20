@@ -546,7 +546,12 @@
       "editTitle": "",
       "editNote": "",
       "save": "",
-      "leave": ""
+      "leave": "",
+      "languageLabel": ""
+    },
+    "translated": {
+      "shownInDefault": "",
+      "shownInOther": ""
     }
   },
   "admin": {

@@ -546,7 +546,12 @@
       "editTitle": "Change this question",
       "editNote": "It keeps its place in the list.",
       "save": "Save the changes",
-      "leave": "Leave it be"
+      "leave": "Leave it be",
+      "languageLabel": "Written in"
+    },
+    "translated": {
+      "shownInDefault": "The text of the site itself. It is shown whenever a translation is missing.",
+      "shownInOther": "Shown when the site is in this language. Leave it empty to show the text above."
     }
   },
   "admin": {

@@ -28,10 +28,9 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
 import { PageHeader } from '@/components/layout/page-header'
+import { baseLanguage } from '@/i18n/languages.ts'
+import { useContentLanguage } from '@/hooks/use-language.ts'
 import { ApiError } from '@/lib/api.ts'
 import {
   createFaq,
@@ -41,6 +40,30 @@ import {
   updateFaq,
   type FaqItem,
 } from '@/lib/faq.ts'
+import {
+  localisedText,
+  mergeTranslations,
+  translationsByField,
+  translationsForField,
+} from '@/lib/localised.ts'
+import {
+  LanguageChips,
+  TranslatedInput,
+  TranslatedTextarea,
+} from './translated-text'
+
+/**
+ * A question and its answer, written in more than one language.
+ */
+export interface FaqFormValues {
+  question: string
+  answer: string
+  /** The question in the other languages, by language code. */
+  questionByLanguage: Record<string, string>
+  /** The answer in the other languages, by language code. */
+  answerByLanguage: Record<string, string>
+  isPublished: boolean
+}
 
 export function FaqSection() {
   const { t } = useTranslation()
@@ -114,17 +137,21 @@ export function FaqSection() {
     }
   }
 
-  async function onCreate(input: {
-    question: string
-    answer: string
-    isPublished: boolean
-  }) {
+  async function onCreate(input: FaqFormValues) {
     setError(null)
     setNotice(null)
     setBusy(true)
 
     try {
-      const created = await createFaq(input)
+      const created = await createFaq({
+        question: input.question,
+        answer: input.answer,
+        isPublished: input.isPublished,
+        translations: mergeTranslations(
+          translationsForField(input.questionByLanguage, 'question'),
+          translationsForField(input.answerByLanguage, 'answer'),
+        ),
+      })
       setItems((current) => [...current, created])
       setNotice(t('dashboard.faq.added'))
     } catch (caught) {
@@ -145,6 +172,10 @@ export function FaqSection() {
         question: item.question,
         answer: item.answer,
         isPublished: item.isPublished,
+        translations: item.translations as Record<
+          string,
+          Record<string, string>
+        >,
       })
       setItems((current) =>
         current.map((entry) => (entry.id === saved.id ? saved : entry)),
@@ -283,6 +314,12 @@ function SortableRow({
     isDragging,
   } = useSortable({ id: item.id })
 
+  const language = useContentLanguage()
+  const question =
+    localisedText(item.question, item.translations, language, 'question') ?? ''
+  const answer =
+    localisedText(item.answer, item.translations, language, 'answer') ?? ''
+
   return (
     <li
       ref={setNodeRef}
@@ -296,17 +333,15 @@ function SortableRow({
         ref={setActivatorNodeRef}
         type="button"
         {...listeners}
-        aria-label={t('dashboard.faq.moveAria', { question: item.question })}
+        aria-label={t('dashboard.faq.moveAria', { question })}
         className="text-vellum-400/50 hover:text-gold-300 focus-visible:outline-gold-400 cursor-grab touch-none rounded-none p-1 focus-visible:outline-2 active:cursor-grabbing"
       >
         <GripVertical className="size-4" />
       </button>
 
       <div className="min-w-0 flex-1">
-        <p className="text-vellum-200 truncate text-sm">{item.question}</p>
-        <p className="text-vellum-400/50 mt-0.5 truncate text-xs">
-          {item.answer}
-        </p>
+        <p className="text-vellum-200 truncate text-sm">{question}</p>
+        <p className="text-vellum-400/50 mt-0.5 truncate text-xs">{answer}</p>
       </div>
 
       {!item.isPublished && (
@@ -322,7 +357,7 @@ function SortableRow({
         variant="ghost"
         onClick={onEdit}
         disabled={busy}
-        aria-label={t('dashboard.faq.changeAria', { question: item.question })}
+        aria-label={t('dashboard.faq.changeAria', { question })}
         className="text-vellum-400/70 hover:text-gold-300 shrink-0 rounded-none p-2"
       >
         <Pencil className="size-4" />
@@ -332,7 +367,7 @@ function SortableRow({
         variant="ghost"
         onClick={onDelete}
         disabled={busy}
-        aria-label={t('dashboard.faq.removeAria', { question: item.question })}
+        aria-label={t('dashboard.faq.removeAria', { question })}
         className="text-vellum-400/50 hover:text-oxblood-300 shrink-0 rounded-none p-2"
       >
         <Trash2 className="size-4" />
@@ -346,15 +381,18 @@ function NewForm({
   onCreate,
 }: {
   busy: boolean
-  onCreate: (input: {
-    question: string
-    answer: string
-    isPublished: boolean
-  }) => void
+  onCreate: (input: FaqFormValues) => void
 }) {
   const { t } = useTranslation()
   const [question, setQuestion] = useState('')
   const [answer, setAnswer] = useState('')
+  const [questionByLanguage, setQuestionByLanguage] = useState<
+    Record<string, string>
+  >({})
+  const [answerByLanguage, setAnswerByLanguage] = useState<
+    Record<string, string>
+  >({})
+  const [language, setLanguage] = useState(baseLanguage)
   const [isPublished, setPublished] = useState(true)
 
   return (
@@ -371,48 +409,73 @@ function NewForm({
         <form
           onSubmit={(event) => {
             event.preventDefault()
-            onCreate({ question, answer, isPublished })
+            onCreate({
+              question,
+              answer,
+              questionByLanguage,
+              answerByLanguage,
+              isPublished,
+            })
             setQuestion('')
             setAnswer('')
+            setQuestionByLanguage({})
+            setAnswerByLanguage({})
           }}
           className="space-y-5"
         >
-          <div className="space-y-2">
-            <Label
-              htmlFor="faq-question"
-              className="font-display text-vellum-300 text-[0.68rem] tracking-[0.22em] uppercase"
-            >
-              {t('dashboard.faq.questionLabel')}
-            </Label>
-            <Input
-              id="faq-question"
-              required
-              maxLength={300}
-              value={question}
-              onChange={(event) => setQuestion(event.target.value)}
-              className="border-canopy-700/70 bg-canopy-950/60 text-vellum-100 placeholder:text-vellum-400/40 focus-visible:border-moss-500 focus-visible:ring-moss-500/30 h-11 rounded-none"
-              placeholder={t('dashboard.faq.questionPlaceholder')}
-            />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-display text-vellum-300 text-[0.68rem] tracking-[0.22em] uppercase">
+              {t('dashboard.faq.languageLabel')}
+            </span>
+            <LanguageChips language={language} onChange={setLanguage} />
           </div>
 
-          <div className="space-y-2">
-            <Label
-              htmlFor="faq-answer"
-              className="font-display text-vellum-300 text-[0.68rem] tracking-[0.22em] uppercase"
-            >
-              {t('dashboard.faq.answerLabel')}
-            </Label>
-            <Textarea
-              id="faq-answer"
-              required
-              rows={4}
-              maxLength={4000}
-              value={answer}
-              onChange={(event) => setAnswer(event.target.value)}
-              className="border-canopy-700/70 bg-canopy-950/60 text-vellum-100 placeholder:text-vellum-400/40 focus-visible:border-moss-500 focus-visible:ring-moss-500/30 rounded-none"
-              placeholder={t('dashboard.faq.answerPlaceholder')}
-            />
-          </div>
+          <TranslatedInput
+            id="faq-question"
+            label={t('dashboard.faq.questionLabel')}
+            value={question}
+            translations={questionByLanguage}
+            language={language}
+            onLanguageChange={setLanguage}
+            showChips={false}
+            onChange={(next) => {
+              if (language === baseLanguage) {
+                setQuestion(next)
+              } else {
+                setQuestionByLanguage((current) => ({
+                  ...current,
+                  [language]: next,
+                }))
+              }
+            }}
+            required
+            maxLength={300}
+            placeholder={t('dashboard.faq.questionPlaceholder')}
+          />
+
+          <TranslatedTextarea
+            id="faq-answer"
+            label={t('dashboard.faq.answerLabel')}
+            value={answer}
+            translations={answerByLanguage}
+            language={language}
+            onLanguageChange={setLanguage}
+            showChips={false}
+            onChange={(next) => {
+              if (language === baseLanguage) {
+                setAnswer(next)
+              } else {
+                setAnswerByLanguage((current) => ({
+                  ...current,
+                  [language]: next,
+                }))
+              }
+            }}
+            required
+            rows={4}
+            maxLength={4000}
+            placeholder={t('dashboard.faq.answerPlaceholder')}
+          />
 
           <label className="flex cursor-pointer items-center gap-3">
             <input
@@ -455,6 +518,13 @@ function EditForm({
   const { t } = useTranslation()
   const [question, setQuestion] = useState(item.question)
   const [answer, setAnswer] = useState(item.answer)
+  const [questionByLanguage, setQuestionByLanguage] = useState(() =>
+    translationsByField(item.translations, 'question'),
+  )
+  const [answerByLanguage, setAnswerByLanguage] = useState(() =>
+    translationsByField(item.translations, 'answer'),
+  )
+  const [language, setLanguage] = useState(baseLanguage)
   const [isPublished, setPublished] = useState(item.isPublished)
 
   return (
@@ -471,44 +541,70 @@ function EditForm({
         <form
           onSubmit={(event) => {
             event.preventDefault()
-            onSave({ ...item, question, answer, isPublished })
+            onSave({
+              ...item,
+              question,
+              answer,
+              isPublished,
+              translations: mergeTranslations(
+                translationsForField(questionByLanguage, 'question'),
+                translationsForField(answerByLanguage, 'answer'),
+              ),
+            })
           }}
           className="space-y-5"
         >
-          <div className="space-y-2">
-            <Label
-              htmlFor="faq-edit-question"
-              className="font-display text-vellum-300 text-[0.68rem] tracking-[0.22em] uppercase"
-            >
-              {t('dashboard.faq.questionLabel')}
-            </Label>
-            <Input
-              id="faq-edit-question"
-              required
-              maxLength={300}
-              value={question}
-              onChange={(event) => setQuestion(event.target.value)}
-              className="border-canopy-700/70 bg-canopy-950/60 text-vellum-100 focus-visible:border-moss-500 focus-visible:ring-moss-500/30 h-11 rounded-none"
-            />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-display text-vellum-300 text-[0.68rem] tracking-[0.22em] uppercase">
+              {t('dashboard.faq.languageLabel')}
+            </span>
+            <LanguageChips language={language} onChange={setLanguage} />
           </div>
 
-          <div className="space-y-2">
-            <Label
-              htmlFor="faq-edit-answer"
-              className="font-display text-vellum-300 text-[0.68rem] tracking-[0.22em] uppercase"
-            >
-              {t('dashboard.faq.answerLabel')}
-            </Label>
-            <Textarea
-              id="faq-edit-answer"
-              required
-              rows={4}
-              maxLength={4000}
-              value={answer}
-              onChange={(event) => setAnswer(event.target.value)}
-              className="border-canopy-700/70 bg-canopy-950/60 text-vellum-100 focus-visible:border-moss-500 focus-visible:ring-moss-500/30 rounded-none"
-            />
-          </div>
+          <TranslatedInput
+            id="faq-edit-question"
+            label={t('dashboard.faq.questionLabel')}
+            value={question}
+            translations={questionByLanguage}
+            language={language}
+            onLanguageChange={setLanguage}
+            showChips={false}
+            onChange={(next) => {
+              if (language === baseLanguage) {
+                setQuestion(next)
+              } else {
+                setQuestionByLanguage((current) => ({
+                  ...current,
+                  [language]: next,
+                }))
+              }
+            }}
+            required
+            maxLength={300}
+          />
+
+          <TranslatedTextarea
+            id="faq-edit-answer"
+            label={t('dashboard.faq.answerLabel')}
+            value={answer}
+            translations={answerByLanguage}
+            language={language}
+            onLanguageChange={setLanguage}
+            showChips={false}
+            onChange={(next) => {
+              if (language === baseLanguage) {
+                setAnswer(next)
+              } else {
+                setAnswerByLanguage((current) => ({
+                  ...current,
+                  [language]: next,
+                }))
+              }
+            }}
+            required
+            rows={4}
+            maxLength={4000}
+          />
 
           <label className="flex cursor-pointer items-center gap-3">
             <input

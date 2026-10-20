@@ -8,10 +8,13 @@ import {
 } from '@/components/ui/accordion'
 import { PageHeader } from '@/components/layout/page-header'
 import { useApi } from '@/hooks/use-api.ts'
+import { useContentLanguage } from '@/hooks/use-language.ts'
+import { localisedText } from '@/lib/localised.ts'
 import type { FaqItem } from '@/lib/faq.ts'
 
 export default function FaqPage() {
   const { t } = useTranslation()
+  const language = useContentLanguage()
   const { data, loading, error } = useApi<{ data: FaqItem[] }>('/faq')
 
   const items = data?.data ?? []
@@ -57,10 +60,20 @@ export default function FaqPage() {
                   <span className="text-gold-600/70 mr-4 text-[0.7rem]">
                     {String(index + 1).padStart(2, '0')}
                   </span>
-                  {item.question}
+                  {localisedText(
+                    item.question,
+                    item.translations,
+                    language,
+                    'question',
+                  )}
                 </AccordionTrigger>
                 <AccordionContent className="text-vellum-300/80 text-[0.95rem] leading-relaxed">
-                  {item.answer}
+                  {localisedText(
+                    item.answer,
+                    item.translations,
+                    language,
+                    'answer',
+                  )}
                 </AccordionContent>
               </AccordionItem>
             ))}

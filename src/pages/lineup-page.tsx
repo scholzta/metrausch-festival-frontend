@@ -7,11 +7,14 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageHeader } from '@/components/layout/page-header'
 import { useBands } from '@/hooks/use-bands.ts'
-import { resolveImageUrl } from '@/lib/api.ts'
+import { useContentLanguage } from '@/hooks/use-language.ts'
+import { localisedText } from '@/lib/localised.ts'
+import { resolveImageUrl, type Band } from '@/lib/api.ts'
 
 export default function LineupPage() {
   const { t } = useTranslation()
   const { bands, total, loading, error } = useBands()
+  const language = useContentLanguage()
   const [search, setSearch] = useState('')
   const [genre, setGenre] = useState<string | null>(null)
 
@@ -26,10 +29,7 @@ export default function LineupPage() {
     return bands.filter((band) => {
       if (genre && band.genre !== genre) return false
       if (!term) return true
-      return (
-        band.name.toLowerCase().includes(term) ||
-        band.description?.toLowerCase().includes(term)
-      )
+      return searchable(band).includes(term)
     })
   }, [bands, search, genre])
 
@@ -139,7 +139,12 @@ export default function LineupPage() {
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <p className="text-vellum-300/70 text-sm leading-relaxed">
-                    {band.description}
+                    {localisedText(
+                      band.description,
+                      band.translations,
+                      language,
+                      'description',
+                    )}
                   </p>
                   <div className="flex flex-wrap gap-4 pt-1">
                     {band.spotifyUrl && (
@@ -166,6 +171,22 @@ export default function LineupPage() {
       </div>
     </section>
   )
+}
+
+/**
+ * Everything about a band that a search may look for, in every language
+ * it has been written in.
+ */
+function searchable(band: Band): string {
+  const parts = [band.name, band.genre, band.description ?? '']
+
+  for (const entry of Object.values(band.translations ?? {})) {
+    for (const text of Object.values(entry ?? {})) {
+      if (typeof text === 'string') parts.push(text)
+    }
+  }
+
+  return parts.join(' \n ').toLowerCase()
 }
 
 function FilterChip({

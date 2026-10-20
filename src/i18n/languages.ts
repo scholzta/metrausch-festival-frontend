@@ -23,6 +23,12 @@ export const languages: Language[] = [
 export const defaultLanguage = 'en'
 
 /**
+ * The language the text of a band, a ware or a question is written in
+ * when there is no other.
+ */
+export const baseLanguage = 'en'
+
+/**
  * The locale used for dates and numbers, for each language.
  *
  * The site has always written English dates the British way, so English

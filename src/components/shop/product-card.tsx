@@ -4,12 +4,15 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { useBasket } from '@/context/basket-context.tsx'
+import { useContentLanguage } from '@/hooks/use-language.ts'
 import { resolveImageUrl } from '@/lib/api.ts'
+import { localisedText } from '@/lib/localised.ts'
 import { formatPrice, type MerchItem } from '@/lib/merch.ts'
 import { localeFor } from '@/lib/locale.ts'
 
 export function ProductCard({ item }: { item: MerchItem }) {
   const { t, i18n } = useTranslation()
+  const language = useContentLanguage()
   const { add } = useBasket()
   const [size, setSize] = useState<string | undefined>(undefined)
   const [color, setColor] = useState<string | undefined>(undefined)
@@ -64,7 +67,12 @@ export function ProductCard({ item }: { item: MerchItem }) {
 
         {item.description && (
           <p className="text-vellum-300/70 mt-2 text-sm leading-relaxed">
-            {item.description}
+            {localisedText(
+              item.description,
+              item.translations,
+              language,
+              'description',
+            )}
           </p>
         )}
 

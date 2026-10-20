@@ -17,6 +17,9 @@ import { PageHeader } from '@/components/layout/page-header'
 import { useApi } from '@/hooks/use-api.ts'
 import { ApiError, resolveImageUrl } from '@/lib/api.ts'
 import { localeFor } from '@/lib/locale.ts'
+import { translationsByField, translationsForField } from '@/lib/localised.ts'
+import { baseLanguage } from '@/i18n/languages.ts'
+import { TranslatedTextarea } from './translated-text'
 import {
   createMerch,
   formatPrice,
@@ -44,6 +47,7 @@ export function MerchandiseSection() {
   async function onCreate(input: {
     name: string
     description?: string
+    translations?: Record<string, Record<string, string>>
     priceCents: number
     imageUrl?: string
     availableSizes: string[]
@@ -229,6 +233,7 @@ function NewMerchForm({
   onSubmit: (input: {
     name: string
     description?: string
+    translations?: Record<string, Record<string, string>>
     priceCents: number
     imageUrl?: string
     availableSizes: string[]
@@ -239,6 +244,10 @@ function NewMerchForm({
   const { t } = useTranslation()
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
+  const [descriptionByLanguage, setDescriptionByLanguage] = useState<
+    Record<string, string>
+  >({})
+  const [language, setLanguage] = useState(baseLanguage)
   const [price, setPrice] = useState('')
   const [imageUrl, setImageUrl] = useState('')
   const [sizes, setSizes] = useState('')
@@ -249,6 +258,9 @@ function NewMerchForm({
     setLastEditing(editing)
     setName(editing?.name ?? '')
     setDescription(editing?.description ?? '')
+    setDescriptionByLanguage(
+      translationsByField(editing?.translations, 'description'),
+    )
     setPrice(
       editing ? (editing.priceCents / 100).toFixed(2).replace('.', ',') : '',
     )
@@ -282,6 +294,10 @@ function NewMerchForm({
             onSubmit({
               name,
               description: description || undefined,
+              translations: translationsForField(
+                descriptionByLanguage,
+                'description',
+              ),
               priceCents: Math.round(Number(price.replace(',', '.')) * 100),
               imageUrl: imageUrl || undefined,
               availableSizes: splitOptions(sizes),
@@ -337,21 +353,27 @@ function NewMerchForm({
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="merch-description" className={labelClass}>
-              {t('dashboard.merchandise.form.descriptionLabel')}
-            </Label>
-            <Input
-              id="merch-description"
-              maxLength={2000}
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              className={fieldClass}
-              placeholder={t(
-                'dashboard.merchandise.form.descriptionPlaceholder',
-              )}
-            />
-          </div>
+          <TranslatedTextarea
+            id="merch-description"
+            label={t('dashboard.merchandise.form.descriptionLabel')}
+            value={description}
+            translations={descriptionByLanguage}
+            language={language}
+            onLanguageChange={setLanguage}
+            onChange={(next) => {
+              if (language === baseLanguage) {
+                setDescription(next)
+              } else {
+                setDescriptionByLanguage((current) => ({
+                  ...current,
+                  [language]: next,
+                }))
+              }
+            }}
+            rows={3}
+            maxLength={2000}
+            placeholder={t('dashboard.merchandise.form.descriptionPlaceholder')}
+          />
 
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="space-y-2">

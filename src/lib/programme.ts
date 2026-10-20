@@ -1,4 +1,5 @@
 import { apiFetch } from './api.ts'
+import type { Translations } from './localised.ts'
 
 export type LocationType =
   'MAIN_STAGE' | 'ACTIVITY_AREA_1' | 'CAMPGROUND' | 'TAVERN'
@@ -35,6 +36,8 @@ export interface StaffBand {
   name: string
   genre: string
   description: string | null
+  /** The description in the other languages. */
+  translations?: Translations
   imageUrl: string | null
   spotifyUrl: string | null
   bandcampUrl: string | null
@@ -84,6 +87,7 @@ export async function createBand(input: {
   name: string
   genre: string
   description?: string
+  translations?: Record<string, Record<string, string>>
   imageUrl?: string
   spotifyUrl?: string
   bandcampUrl?: string
@@ -135,6 +139,7 @@ export async function updateBand(
     name?: string
     genre?: string
     description?: string
+    translations?: Record<string, Record<string, string>>
     imageUrl?: string
     spotifyUrl?: string
     bandcampUrl?: string

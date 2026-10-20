@@ -1,9 +1,12 @@
 import { apiFetch } from './api.ts'
+import type { Translations } from './localised.ts'
 
 export interface MerchItem {
   id: string
   name: string
   description: string | null
+  /** The description in the other languages. */
+  translations?: Translations
   priceCents: number
   imageUrl: string | null
   availableSizes: string[]
@@ -49,6 +52,7 @@ export async function fetchStaffMerch(): Promise<MerchItemWithCounts[]> {
 export async function createMerch(input: {
   name: string
   description?: string
+  translations?: Record<string, Record<string, string>>
   priceCents: number
   imageUrl?: string
   availableSizes: string[]
@@ -68,6 +72,7 @@ export async function updateMerch(
   input: Partial<{
     name: string
     description?: string
+    translations?: Record<string, Record<string, string>>
     priceCents: number
     imageUrl?: string
     availableSizes: string[]

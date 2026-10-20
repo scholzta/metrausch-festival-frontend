@@ -10,14 +10,17 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
 import { ImagePicker } from '@/components/auth/image-picker'
-import { Field, fieldClass, textareaClass } from './form-parts'
+import { baseLanguage } from '@/i18n/languages.ts'
+import { Field, fieldClass } from './form-parts'
+import { TranslatedTextarea } from './translated-text'
 
 export interface BandFormValues {
   name: string
   genre: string
   description: string
+  /** The description in the other languages, by language code. */
+  descriptionByLanguage: Record<string, string>
   imageUrl: string
   spotifyUrl: string
   bandcampUrl: string
@@ -28,6 +31,7 @@ const emptyBand: BandFormValues = {
   name: '',
   genre: '',
   description: '',
+  descriptionByLanguage: {},
   imageUrl: '',
   spotifyUrl: '',
   bandcampUrl: '',
@@ -53,6 +57,7 @@ export function BandForm({
   const { t } = useTranslation()
   const [form, setForm] = useState<BandFormValues>(editing ?? emptyBand)
   const [lastEditing, setLastEditing] = useState(editing)
+  const [language, setLanguage] = useState(baseLanguage)
 
   // When a different act is picked for editing, start again from its values.
   if (editing !== lastEditing) {
@@ -62,6 +67,23 @@ export function BandForm({
 
   const set = (key: keyof BandFormValues) => (value: string) =>
     setForm((current) => ({ ...current, [key]: value }))
+
+  /**
+   * The description goes to the base text in the language it is written
+   * in first, and to the translations in the others.
+   */
+  const setDescription = (value: string) =>
+    setForm((current) =>
+      language === baseLanguage
+        ? { ...current, description: value }
+        : {
+            ...current,
+            descriptionByLanguage: {
+              ...current.descriptionByLanguage,
+              [language]: value,
+            },
+          },
+    )
 
   return (
     <Card className="border-canopy-700/70 bg-canopy-900/50 rounded-none">
@@ -118,20 +140,18 @@ export function BandForm({
             </Field>
           </div>
 
-          <Field
-            label={t('dashboard.bands.form.descriptionLabel')}
+          <TranslatedTextarea
             id="band-description"
-          >
-            <Textarea
-              id="band-description"
-              rows={3}
-              maxLength={2000}
-              value={form.description}
-              onChange={(event) => set('description')(event.target.value)}
-              className={textareaClass}
-              placeholder={t('dashboard.bands.form.descriptionPlaceholder')}
-            />
-          </Field>
+            label={t('dashboard.bands.form.descriptionLabel')}
+            value={form.description}
+            translations={form.descriptionByLanguage}
+            language={language}
+            onLanguageChange={setLanguage}
+            onChange={setDescription}
+            rows={3}
+            maxLength={2000}
+            placeholder={t('dashboard.bands.form.descriptionPlaceholder')}
+          />
 
           <div className="grid gap-5 sm:grid-cols-3">
             <Field

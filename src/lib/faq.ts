@@ -1,9 +1,12 @@
 import { apiFetch } from './api.ts'
+import type { Translations } from './localised.ts'
 
 export interface FaqItem {
   id: string
   question: string
   answer: string
+  /** The question and the answer in the other languages. */
+  translations?: Translations
   position: number
   isPublished: boolean
   createdAt: string
@@ -26,6 +29,7 @@ export async function createFaq(input: {
   question: string
   answer: string
   isPublished: boolean
+  translations?: Record<string, Record<string, string>>
 }): Promise<FaqItem> {
   const response = await apiFetch<{ data: FaqItem }>('/faq', {
     method: 'POST',
@@ -41,6 +45,7 @@ export async function updateFaq(
     question: string
     answer: string
     isPublished: boolean
+    translations: Record<string, Record<string, string>>
   }>,
 ): Promise<FaqItem> {
   const response = await apiFetch<{ data: FaqItem }>(`/faq/${id}`, {

@@ -10,6 +10,8 @@ import { OfferingsSection } from '@/components/offerings/offerings-section'
 import { useTranslation } from 'react-i18next'
 
 import { useBands } from '@/hooks/use-bands.ts'
+import { useContentLanguage } from '@/hooks/use-language.ts'
+import { localisedText } from '@/lib/localised.ts'
 import { useFestivalDays } from '@/hooks/use-festival-days.ts'
 import { resolveImageUrl } from '@/lib/api.ts'
 import { festivalYearRoman } from '@/config/site'
@@ -20,6 +22,7 @@ export default function HomePage() {
   const { t } = useTranslation()
   const { bands, total, loading } = useBands(6)
   const festivalDays = useFestivalDays()
+  const language = useContentLanguage()
 
   return (
     <>
@@ -153,7 +156,12 @@ export default function HomePage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-vellum-300/70 text-sm leading-relaxed">
-                      {band.description}
+                      {localisedText(
+                        band.description,
+                        band.translations,
+                        language,
+                        'description',
+                      )}
                     </p>
                   </CardContent>
                 </Card>

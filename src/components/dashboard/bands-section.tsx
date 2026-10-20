@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/layout/page-header'
 import { useApi } from '@/hooks/use-api.ts'
 import { ApiError } from '@/lib/api.ts'
+import { translationsByField, translationsForField } from '@/lib/localised.ts'
 import { createBand, updateBand, type StaffBand } from '@/lib/programme.ts'
 import { BandsList } from './bands-list'
 import { BandForm, type BandFormValues } from './band-form'
@@ -30,6 +31,10 @@ export function BandsSection() {
             name: values.name,
             genre: values.genre,
             description: values.description,
+            translations: translationsForField(
+              values.descriptionByLanguage,
+              'description',
+            ),
             imageUrl: values.imageUrl,
             spotifyUrl: values.spotifyUrl,
             bandcampUrl: values.bandcampUrl,
@@ -39,6 +44,10 @@ export function BandsSection() {
             name: values.name,
             genre: values.genre,
             description: values.description || undefined,
+            translations: translationsForField(
+              values.descriptionByLanguage,
+              'description',
+            ),
             imageUrl: values.imageUrl || undefined,
             spotifyUrl: values.spotifyUrl || undefined,
             bandcampUrl: values.bandcampUrl || undefined,
@@ -71,6 +80,10 @@ export function BandsSection() {
       name: band.name,
       genre: band.genre,
       description: band.description ?? '',
+      descriptionByLanguage: translationsByField(
+        band.translations,
+        'description',
+      ),
       imageUrl: band.imageUrl ?? '',
       spotifyUrl: band.spotifyUrl ?? '',
       bandcampUrl: band.bandcampUrl ?? '',
