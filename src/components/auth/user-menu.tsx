@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router'
+import { LogOut, Settings, Shield, User } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -10,23 +11,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useAuth } from '@/context/auth-context.tsx'
-import type { Role } from '@/lib/auth.ts'
-
-const ROLE_LABELS: Record<Role, string> = {
-  USER: 'Guest',
-  MODERATOR: 'Moderator',
-  ADMIN: 'Administrator',
-}
-
-/** The initials shown in the seal. */
-function initials(fullName: string): string {
-  return fullName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('')
-}
 
 export function UserMenu() {
   const { user, logout, isStaff } = useAuth()
@@ -46,9 +30,8 @@ export function UserMenu() {
   }
 
   async function onSignOut() {
-    // Leave first, or the route guard sends the visitor back to sign-in.
-    navigate('/', { replace: true })
     await logout()
+    navigate('/', { replace: true })
   }
 
   return (
@@ -68,63 +51,56 @@ export function UserMenu() {
 
       <DropdownMenuContent
         align="end"
-        className="border-moss-600/50 bg-canopy-900/98 rounded-none"
+        className="border-moss-600/50 bg-canopy-900/98 w-60 rounded-none"
       >
-        <DropdownMenuLabel className="font-display text-vellum-300 text-[0.62rem] tracking-[0.22em] uppercase">
-          {ROLE_LABELS[user.role]}
+        <DropdownMenuLabel className="text-vellum-400/70 font-display text-[0.58rem] tracking-[0.22em] uppercase">
+          {user.email}
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-canopy-700/70" />
 
         <DropdownMenuItem
           asChild
-          className="font-display text-[0.68rem] tracking-[0.2em] uppercase"
+          className="font-display text-[0.66rem] tracking-[0.2em] uppercase"
         >
-          <Link to="/account">Your ledger</Link>
+          <Link to="/account">
+            <User className="size-3.5" />
+            The Vault
+          </Link>
         </DropdownMenuItem>
 
         {isStaff && (
-          <>
-            <DropdownMenuItem
-              asChild
-              className="font-display text-[0.68rem] tracking-[0.2em] uppercase"
-            >
-              <Link to="/moderation">The gate</Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              asChild
-              className="font-display text-[0.68rem] tracking-[0.2em] uppercase"
-            >
-              <Link to="/moderation/programme">Add to the bill</Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              asChild
-              className="font-display text-[0.68rem] tracking-[0.2em] uppercase"
-            >
-              <Link to="/moderation/schedule">Set a time and a place</Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              asChild
-              className="font-display text-[0.68rem] tracking-[0.2em] uppercase"
-            >
-              <Link to="/moderation/merch">The stall</Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              asChild
-              className="font-display text-[0.68rem] tracking-[0.2em] uppercase"
-            >
-              <Link to="/moderation/tickets">The gate</Link>
-            </DropdownMenuItem>
-          </>
+          <DropdownMenuItem
+            asChild
+            className="font-display text-[0.66rem] tracking-[0.2em] uppercase"
+          >
+            <Link to="/dashboard/ticket-orders">
+              <Shield className="size-3.5" />
+              Moderator Dashboard
+            </Link>
+          </DropdownMenuItem>
         )}
 
         {user.role === 'ADMIN' && (
           <DropdownMenuItem
             asChild
-            className="font-display text-[0.68rem] tracking-[0.2em] uppercase"
+            className="font-display text-[0.66rem] tracking-[0.2em] uppercase"
           >
-            <Link to="/admin">The keep</Link>
+            <Link to="/admin">
+              <Shield className="size-3.5" />
+              Admin Dashboard
+            </Link>
           </DropdownMenuItem>
         )}
+
+        <DropdownMenuItem
+          asChild
+          className="font-display text-[0.66rem] tracking-[0.2em] uppercase"
+        >
+          <Link to="/settings">
+            <Settings className="size-3.5" />
+            Settings
+          </Link>
+        </DropdownMenuItem>
 
         <DropdownMenuSeparator className="bg-canopy-700/70" />
 
@@ -132,11 +108,22 @@ export function UserMenu() {
           onSelect={() => {
             void onSignOut()
           }}
-          className="text-oxblood-300 font-display text-[0.68rem] tracking-[0.2em] uppercase"
+          className="text-oxblood-300 font-display text-[0.66rem] tracking-[0.2em] uppercase"
         >
+          <LogOut className="size-3.5" />
           Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )
+}
+
+/** The initials shown in the seal. */
+function initials(fullName: string): string {
+  return fullName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('')
 }

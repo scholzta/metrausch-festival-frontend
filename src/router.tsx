@@ -1,7 +1,14 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 
 import { RequireRole } from '@/components/auth/require-role.tsx'
 import { RootLayout } from '@/components/layout/root-layout.tsx'
+import { ActivitiesSection } from '@/components/dashboard/activities-section'
+import { BandsSection } from '@/components/dashboard/bands-section'
+import { DashboardShell } from '@/components/dashboard/dashboard-shell'
+import { MerchOrdersSection } from '@/components/dashboard/merch-orders-section'
+import { MerchandiseSection } from '@/components/dashboard/merchandise-section'
+import { ScheduleSection } from '@/components/dashboard/schedule-section'
+import { TicketOrdersSection } from '@/components/dashboard/ticket-orders-section'
 import AccountPage from '@/pages/account-page.tsx'
 import AdminPage from '@/pages/admin-page.tsx'
 import AuthCallbackPage from '@/pages/auth-callback-page.tsx'
@@ -9,16 +16,12 @@ import GrimoirePage from '@/pages/grimoire-page.tsx'
 import HomePage from '@/pages/home-page.tsx'
 import LineupPage from '@/pages/lineup-page.tsx'
 import LoginPage from '@/pages/login-page.tsx'
-import MerchAdminPage from '@/pages/merch-admin-page.tsx'
 import MerchPage from '@/pages/merch-page.tsx'
-import ModerationPage from '@/pages/moderation-page.tsx'
 import NotFoundPage from '@/pages/not-found-page.tsx'
-import ProgrammePage from '@/pages/programme-page.tsx'
 import RegisterPage from '@/pages/register-page.tsx'
-import SchedulePage from '@/pages/schedule-page.tsx'
+import SettingsPage from '@/pages/settings-page.tsx'
 import StagesPage from '@/pages/stages-page.tsx'
 import TimetablePage from '@/pages/timetable-page.tsx'
-import TicketsAdminPage from '@/pages/tickets-admin-page.tsx'
 import TicketsPage from '@/pages/tickets-page.tsx'
 
 export const router = createBrowserRouter([
@@ -36,6 +39,7 @@ export const router = createBrowserRouter([
       { path: 'login', element: <LoginPage /> },
       { path: 'register', element: <RegisterPage /> },
       { path: 'auth/callback', element: <AuthCallbackPage /> },
+      { path: 'settings', element: <SettingsPage /> },
 
       {
         path: 'account',
@@ -45,46 +49,30 @@ export const router = createBrowserRouter([
           </RequireRole>
         ),
       },
+
+      /* The moderator tools, behind a menu down the side. */
       {
-        path: 'moderation',
+        path: 'dashboard',
         element: (
           <RequireRole roles={['MODERATOR', 'ADMIN']}>
-            <ModerationPage />
+            <DashboardShell />
           </RequireRole>
         ),
+        children: [
+          {
+            index: true,
+            element: <Navigate to="/dashboard/ticket-orders" replace />,
+          },
+          { path: 'ticket-orders', element: <TicketOrdersSection /> },
+          { path: 'merch-orders', element: <MerchOrdersSection /> },
+          { path: 'bands', element: <BandsSection /> },
+          { path: 'activities', element: <ActivitiesSection /> },
+          { path: 'merchandise', element: <MerchandiseSection /> },
+          { path: 'schedule', element: <ScheduleSection /> },
+        ],
       },
-      {
-        path: 'moderation/programme',
-        element: (
-          <RequireRole roles={['MODERATOR', 'ADMIN']}>
-            <ProgrammePage />
-          </RequireRole>
-        ),
-      },
-      {
-        path: 'moderation/schedule',
-        element: (
-          <RequireRole roles={['MODERATOR', 'ADMIN']}>
-            <SchedulePage />
-          </RequireRole>
-        ),
-      },
-      {
-        path: 'moderation/merch',
-        element: (
-          <RequireRole roles={['MODERATOR', 'ADMIN']}>
-            <MerchAdminPage />
-          </RequireRole>
-        ),
-      },
-      {
-        path: 'moderation/tickets',
-        element: (
-          <RequireRole roles={['MODERATOR', 'ADMIN']}>
-            <TicketsAdminPage />
-          </RequireRole>
-        ),
-      },
+
+      /* The admin tools. */
       {
         path: 'admin',
         element: (

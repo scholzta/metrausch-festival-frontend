@@ -33,30 +33,56 @@ The app runs at <http://localhost:5173>.
 The site is a single-page app with real routes, handled by React Router 8.
 `src/router.tsx` holds the route table.
 
-| Path                    | Page                 | Data                           |
-| ----------------------- | -------------------- | ------------------------------ |
-| `/`                     | `home-page`          | `/api/bands`                   |
-| `/lineup`               | `lineup-page`        | `/api/bands`                   |
-| `/timetable`            | `timetable-page`     | `/api/timetable`               |
-| `/stages`               | `stages-page`        | `/api/locations`               |
-| `/merch`                | `merch-page`         | `/api/merch`                   |
-| `/grimoire`             | `grimoire-page`      | — (static)                     |
-| `/login`                | `login-page`         | `/api/auth/login`              |
-| `/register`             | `register-page`      | `/api/auth/register`           |
-| `/account`              | `account-page`       | any signed-in user             |
-| `/moderation`           | `moderation-page`    | moderators and admins          |
-| `/moderation/programme` | `programme-page`     | moderators and admins          |
-| `/moderation/schedule`  | `schedule-page`      | moderators and admins          |
-| `/moderation/merch`     | `merch-admin-page`   | moderators and admins          |
-| `/moderation/tickets`   | `tickets-admin-page` | moderators and admins          |
-| `/moderation/tickets`   | `tickets-admin-page` | moderators and admins          |
-| `/admin`                | `admin-page`         | admins only                    |
-| `/auth/callback`        | `auth-callback-page` | the return from Google sign-in |
-| anything else           | `not-found-page`     | — (404)                        |
+| Path                       | Page                    | Data                                      |
+| -------------------------- | ----------------------- | ----------------------------------------- |
+| `/`                        | `home-page`             | `/api/bands`                              |
+| `/lineup`                  | `lineup-page`           | `/api/bands`                              |
+| `/timetable`               | `timetable-page`        | `/api/timetable`                          |
+| `/stages`                  | `stages-page`           | `/api/locations`                          |
+| `/merch`                   | `merch-page`            | `/api/merch`                              |
+| `/tickets`                 | `tickets-page`          | `/api/tickets/kinds`, `/api/tickets/mine` |
+| `/grimoire`                | `grimoire-page`         | — (static)                                |
+| `/login`                   | `login-page`            | `/api/auth/login`                         |
+| `/register`                | `register-page`         | `/api/auth/register`                      |
+| `/account`                 | `account-page`          | any signed-in user                        |
+| `/dashboard`               | `dashboard-shell`       | moderators and admins                     |
+| `/dashboard/ticket-orders` | `ticket-orders-section` | moderators and admins                     |
+| `/dashboard/merch-orders`  | `merch-orders-section`  | moderators and admins                     |
+| `/dashboard/bands`         | `bands-section`         | moderators and admins                     |
+| `/dashboard/activities`    | `activities-section`    | moderators and admins                     |
+| `/dashboard/merchandise`   | `merchandise-section`   | moderators and admins                     |
+| `/dashboard/schedule`      | `schedule-section`      | moderators and admins                     |
+| `/admin`                   | `admin-page`            | admins only                               |
+| `/settings`                | `settings-page`         | signed in                                 |
+| `/auth/callback`           | `auth-callback-page`    | the return from Google sign-in            |
+| anything else              | `not-found-page`        | — (404)                                   |
 
 Every page lives in `src/pages/`, and `RootLayout` wraps them all in the
 header and footer. The header's active link comes from React Router's
 `NavLink`, so it follows the URL without any state of its own.
+
+### The tools
+
+Clicking the profile name in the header opens a menu with:
+
+| Where to                               | Who                                      |
+| -------------------------------------- | ---------------------------------------- |
+| **The Vault** (`/account`)             | anyone signed in                         |
+| **Moderator Dashboard** (`/dashboard`) | moderators and admins                    |
+| **Admin Dashboard** (`/admin`)         | admins only                              |
+| **Settings** (`/settings`)             | anyone signed in — a placeholder for now |
+
+The moderator dashboard is one page with a menu down the side, which becomes
+a scrolling row on a narrow screen:
+
+| Section           | What it holds                                                            |
+| ----------------- | ------------------------------------------------------------------------ |
+| **Ticket Orders** | Every order of tickets, with a **Paid** and an **Arrived** tick-box each |
+| **Merch Orders**  | Every order of wares, with a **Paid** and a **Given out** tick-box each  |
+| **Bands**         | Every act on the bill, and a form to add or change one                   |
+| **Activities**    | Everything else on the programme, and a form to add or change one        |
+| **Merchandise**   | Every ware on the stall, and a form to add or change one                 |
+| **Schedule**      | The timetable, and a form to put something on it                         |
 
 > **Deployment note.** A single-page app needs its host to fall back to
 > `index.html` for unknown paths, or a hard refresh on `/lineup` will 404.

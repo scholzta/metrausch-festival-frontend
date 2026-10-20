@@ -11,7 +11,10 @@ export function Canopy({ className, ...props }: SVGProps<SVGSVGElement>) {
       fill="none"
       preserveAspectRatio="xMidYMin slice"
       aria-hidden="true"
-      className={className}
+      // An SVG is a replaced element, so `width: auto` would take the
+      // intrinsic width of the viewBox and stick out of the page. It has to
+      // be told to fill its box, and to clip what does not fit.
+      className={`w-full overflow-hidden ${className ?? ''}`}
       {...props}
     >
       {/* boughs reaching in from both sides */}

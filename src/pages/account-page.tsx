@@ -46,7 +46,7 @@ export default function AccountPage() {
       <div className="mx-auto max-w-2xl">
         <div className="flex flex-col items-center text-center">
           <span className="text-gold-500/90 text-[0.6rem] tracking-[0.4em] uppercase">
-            The Ledger
+            The Vault
           </span>
           <h1 className="font-display text-vellum-100 mt-3 text-4xl tracking-[0.16em] uppercase">
             {user.fullName}
@@ -102,7 +102,7 @@ export default function AccountPage() {
                   variant="outline"
                   className="border-moss-600/70 bg-canopy-950/60 font-display text-vellum-200 hover:border-moss-400 hover:bg-canopy-800 hover:text-gold-200 rounded-none text-[0.68rem] tracking-[0.24em] uppercase"
                 >
-                  <Link to="/moderation">The gate</Link>
+                  <Link to="/dashboard/ticket-orders">The tools</Link>
                 </Button>
               )}
 

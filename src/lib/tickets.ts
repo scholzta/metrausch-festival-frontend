@@ -162,3 +162,67 @@ export async function setTicketFlags(
   })
   return response.data
 }
+
+export interface TicketOrder {
+  id: string
+  totalCents: number
+  createdAt: string
+  buyer: { id: string; fullName: string; email: string }
+  tickets: {
+    id: string
+    code: string
+    guestName: string | null
+    guestBirthdate: string | null
+    underAge: boolean
+    isPaid: boolean
+    isUsed: boolean
+    kind: { id: string; name: string }
+  }[]
+}
+
+export interface MerchOrder {
+  id: string
+  totalCents: number
+  createdAt: string
+  buyer: { id: string; fullName: string; email: string }
+  items: {
+    id: string
+    quantity: number
+    selectedSize: string | null
+    selectedColor: string | null
+    isPaid: boolean
+    pickupStatus: 'PENDING' | 'COLLECTED' | 'CANCELLED'
+    merch: { id: string; name: string; priceCents: number }
+  }[]
+}
+
+export async function fetchTicketOrders(): Promise<TicketOrder[]> {
+  const response = await apiFetch<{ data: TicketOrder[] }>(
+    '/staff/ticket-orders',
+  )
+  return response.data
+}
+
+export async function fetchMerchOrders(): Promise<MerchOrder[]> {
+  const response = await apiFetch<{ data: MerchOrder[] }>('/staff/merch-orders')
+  return response.data
+}
+
+/** Ticks a line of a merch order: paid for, and handed over. */
+export async function setMerchItemFlags(
+  id: string,
+  flags: {
+    isPaid?: boolean
+    pickupStatus?: 'PENDING' | 'COLLECTED' | 'CANCELLED'
+  },
+): Promise<MerchOrder['items'][number]> {
+  const response = await apiFetch<{ data: MerchOrder['items'][number] }>(
+    `/staff/merch-items/${id}`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(flags),
+    },
+  )
+  return response.data
+}
