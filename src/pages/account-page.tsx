@@ -10,9 +10,11 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { OrnamentRule } from '@/components/layout/ornament-rule'
+import { TicketCard } from '@/components/account/ticket-card'
 import { useAuth } from '@/context/auth-context.tsx'
 import { useApi } from '@/hooks/use-api.ts'
 import { formatPrice, type Order } from '@/lib/merch.ts'
+import type { Ticket } from '@/lib/tickets.ts'
 import type { Role } from '@/lib/auth.ts'
 
 const ROLE_LABELS: Record<Role, string> = {
@@ -129,6 +131,21 @@ export default function AccountPage() {
         <Card className="border-canopy-700/70 bg-canopy-900/50 mt-10 rounded-none">
           <CardHeader>
             <CardTitle className="font-display text-vellum-100 text-lg tracking-[0.14em] uppercase">
+              Your tickets
+            </CardTitle>
+            <CardDescription className="text-vellum-400/70">
+              What kind of ticket it is, whether it is still good, and whether
+              it has been paid for.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Tickets />
+          </CardContent>
+        </Card>
+
+        <Card className="border-canopy-700/70 bg-canopy-900/50 mt-10 rounded-none">
+          <CardHeader>
+            <CardTitle className="font-display text-vellum-100 text-lg tracking-[0.14em] uppercase">
               Your orders
             </CardTitle>
             <CardDescription className="text-vellum-400/70">
@@ -141,6 +158,40 @@ export default function AccountPage() {
         </Card>
       </div>
     </section>
+  )
+}
+
+function Tickets() {
+  const { data, loading, error } = useApi<{ data: Ticket[] }>('/tickets/mine')
+
+  if (loading) {
+    return (
+      <p className="text-vellum-400/60 py-6 text-center text-sm italic">
+        Looking for your tickets…
+      </p>
+    )
+  }
+
+  if (error) {
+    return <p className="text-oxblood-300 py-6 text-center text-sm">{error}</p>
+  }
+
+  const tickets = data?.data ?? []
+
+  if (tickets.length === 0) {
+    return (
+      <p className="text-vellum-400/60 py-6 text-center text-sm italic">
+        You have no tickets yet.
+      </p>
+    )
+  }
+
+  return (
+    <ul className="space-y-5">
+      {tickets.map((ticket) => (
+        <TicketCard key={ticket.id} ticket={ticket} />
+      ))}
+    </ul>
   )
 }
 

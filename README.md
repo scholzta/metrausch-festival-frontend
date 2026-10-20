@@ -190,6 +190,11 @@ Your bought tickets are listed underneath, with their code and whether they
 have been paid for. A guest who is under the minimum age is flagged, so the
 staff know to ask for identification.
 
+In **the Vault** (`/account`) each ticket is shown in full: the kind of ticket
+it is and the days it covers, who it is for and when they were born, whether
+it is **still valid** — that is, whether any of the days it covers have not
+yet passed — whether it has been **used**, and whether it has been **paid for**.
+
 `/moderation/tickets` is where staff add the kinds of ticket — a name, a
 price and the days it covers — and work the gate: every ticket in a list with
 a **Paid** and a **Used** tick-box each, and a lookup by the code the guest

@@ -25,6 +25,7 @@ export interface Ticket {
   underAge: boolean
   /** Whether the money has been taken. */
   isPaid: boolean
+  paidAt: string | null
   /** Whether the guest has been through the gate. */
   isUsed: boolean
   usedAt: string | null
