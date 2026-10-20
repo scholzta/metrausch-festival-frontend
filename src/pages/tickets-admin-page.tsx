@@ -15,11 +15,11 @@ import { PageHeader } from '@/components/layout/page-header'
 import { useApi } from '@/hooks/use-api.ts'
 import { ApiError } from '@/lib/api.ts'
 import {
-  checkInTicket,
   createTicketKind,
   DAY_NAMES,
   daysLabel,
   lookupTicket,
+  setTicketFlags,
   updateTicketKind,
   type StaffTicket,
   type StaffTicketKind,
@@ -38,6 +38,7 @@ export default function TicketsAdminPage() {
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [flagging, setFlagging] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [code, setCode] = useState('')
   const [found, setFound] = useState<StaffTicket | null>(null)
@@ -93,19 +94,22 @@ export default function TicketsAdminPage() {
     }
   }
 
-  async function onCheckIn(ticket: StaffTicket) {
+  async function onFlag(
+    ticketId: string,
+    flags: { isPaid?: boolean; isUsed?: boolean },
+  ) {
     setError(null)
+    setFlagging(ticketId)
 
     try {
-      await checkInTicket(ticket.id)
-      setNotice(`${ticket.guestName ?? 'The guest'} is through the gate.`)
-      setFound(null)
-      setCode('')
+      await setTicketFlags(ticketId, flags)
       tickets.reload()
     } catch (caught) {
       setError(
         caught instanceof ApiError ? caught.reason : 'That did not take hold.',
       )
+    } finally {
+      setFlagging(null)
     }
   }
 
@@ -188,19 +192,41 @@ export default function TicketsAdminPage() {
                   )}
                 </div>
 
-                <Button
-                  onClick={() => onCheckIn(found)}
-                  disabled={found.isCheckedIn}
-                  className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 mt-4 rounded-none border bg-gradient-to-b text-[0.64rem] font-semibold tracking-[0.22em] uppercase"
-                >
-                  {found.isCheckedIn ? 'Already used' : 'Hand over'}
-                </Button>
+                <div className="mt-4 flex flex-wrap items-center gap-5">
+                  <label className="flex cursor-pointer items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={found.isPaid}
+                      onChange={(event) =>
+                        onFlag(found.id, { isPaid: event.target.checked })
+                      }
+                      className="border-canopy-700/70 bg-canopy-950/60 focus-visible:border-moss-500 accent-gold-400 size-4"
+                    />
+                    <span className="font-display text-vellum-400/80 text-[0.62rem] tracking-[0.2em] uppercase">
+                      Paid
+                    </span>
+                  </label>
+
+                  <label className="flex cursor-pointer items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={found.isUsed}
+                      onChange={(event) =>
+                        onFlag(found.id, { isUsed: event.target.checked })
+                      }
+                      className="border-canopy-700/70 bg-canopy-950/60 focus-visible:border-moss-500 accent-gold-400 size-4"
+                    />
+                    <span className="font-display text-vellum-400/80 text-[0.62rem] tracking-[0.2em] uppercase">
+                      Used
+                    </span>
+                  </label>
+                </div>
               </div>
             )}
 
             <div>
               <h3 className="font-display text-vellum-400/70 text-[0.66rem] tracking-[0.24em] uppercase">
-                Coming through
+                Every ticket
               </h3>
 
               {tickets.loading && (
@@ -228,6 +254,9 @@ export default function TicketsAdminPage() {
                           {ticket.kind.name} · {ticket.code}
                         </span>
                       </p>
+                      <p className="text-vellum-400/50 mt-0.5 text-xs">
+                        {ticket.user.fullName} · {ticket.user.email}
+                      </p>
                       {ticket.underAge && (
                         <Badge
                           variant="outline"
@@ -238,22 +267,37 @@ export default function TicketsAdminPage() {
                       )}
                     </div>
 
-                    {ticket.isCheckedIn ? (
-                      <Badge
-                        variant="outline"
-                        className="border-moss-600/50 text-moss-300 font-display rounded-none text-[0.56rem] tracking-[0.2em] uppercase"
-                      >
-                        In
-                      </Badge>
-                    ) : (
-                      <Button
-                        variant="outline"
-                        onClick={() => onCheckIn(ticket)}
-                        className="border-gold-700/50 bg-canopy-950/60 text-gold-300 font-display shrink-0 rounded-none text-[0.6rem] tracking-[0.2em] uppercase"
-                      >
-                        Hand over
-                      </Button>
-                    )}
+                    <div className="flex shrink-0 items-center gap-5">
+                      <label className="flex cursor-pointer items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={ticket.isPaid}
+                          disabled={flagging === ticket.id}
+                          onChange={(event) =>
+                            onFlag(ticket.id, { isPaid: event.target.checked })
+                          }
+                          className="border-canopy-700/70 bg-canopy-950/60 focus-visible:border-moss-500 accent-gold-400 size-4"
+                        />
+                        <span className="font-display text-vellum-400/80 text-[0.6rem] tracking-[0.2em] uppercase">
+                          Paid
+                        </span>
+                      </label>
+
+                      <label className="flex cursor-pointer items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={ticket.isUsed}
+                          disabled={flagging === ticket.id}
+                          onChange={(event) =>
+                            onFlag(ticket.id, { isUsed: event.target.checked })
+                          }
+                          className="border-canopy-700/70 bg-canopy-950/60 focus-visible:border-moss-500 accent-gold-400 size-4"
+                        />
+                        <span className="font-display text-vellum-400/80 text-[0.6rem] tracking-[0.2em] uppercase">
+                          Used
+                        </span>
+                      </label>
+                    </div>
                   </li>
                 ))}
               </ul>

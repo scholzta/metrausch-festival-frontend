@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { Trash2 } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -15,11 +16,11 @@ import { Label } from '@/components/ui/label'
 import { PageHeader } from '@/components/layout/page-header'
 import { useAuth } from '@/context/auth-context.tsx'
 import { useApi } from '@/hooks/use-api.ts'
+import { useTicketSelection } from '@/hooks/use-ticket-selection.ts'
 import { ApiError } from '@/lib/api.ts'
 import {
+  checkoutTickets,
   daysLabel,
-  purchaseTickets,
-  setTicketGuest,
   type Ticket,
   type TicketKind,
 } from '@/lib/tickets.ts'
@@ -28,27 +29,37 @@ export default function TicketsPage() {
   const { user } = useAuth()
   const kinds = useApi<{ data: TicketKind[] }>('/tickets/kinds')
   const mine = useApi<{ data: Ticket[] }>('/tickets/mine')
+  const selection = useTicketSelection()
+
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  async function onBuy(kind: TicketKind) {
+  async function onCheckout() {
     setError(null)
     setNotice(null)
     setBusy(true)
 
     try {
-      const result = await purchaseTickets(kind.id, 1)
-      setNotice(`${kind.name} is yours. Tell us who it is for, below.`)
+      const result = await checkoutTickets(
+        selection.lines.map((line) => ({
+          kindId: line.kindId,
+          guestName: line.guestName,
+          guestBirthdate: line.guestBirthdate,
+        })),
+      )
+
+      selection.clear()
+      setNotice(
+        `${result.tickets.length} ${result.tickets.length === 1 ? 'ticket is' : 'tickets are'} bought. They are waiting for you at the gate.`,
+      )
       mine.reload()
-      return result.tickets.length
     } catch (caught) {
       setError(
         caught instanceof ApiError
           ? caught.reason
-          : 'The ticket could not be bought.',
+          : 'The tickets could not be bought.',
       )
-      return 0
     } finally {
       setBusy(false)
     }
@@ -60,7 +71,7 @@ export default function TicketsPage() {
         <PageHeader
           eyebrow="The Gate"
           title="Tickets"
-          note="Buy a ticket, then say who it is for. A ticket is only good with a name on it."
+          note="Choose your tickets, say who they are for, and then pay for them at the gate."
         />
 
         {notice && (
@@ -101,9 +112,9 @@ export default function TicketsPage() {
           </p>
         )}
 
-        {/* ── Step one: buy ───────────────────────────────────────── */}
+        {/* ── First: choose ──────────────────────────────────────── */}
         <h2 className="font-display text-vellum-100 mt-14 text-2xl tracking-[0.14em] uppercase">
-          First, buy
+          First, choose
         </h2>
 
         {kinds.loading && (
@@ -148,187 +159,218 @@ export default function TicketsPage() {
                   {daysLabel(kind.validDays)}
                 </Badge>
                 <Button
-                  onClick={() => onBuy(kind)}
-                  disabled={busy || !user}
+                  onClick={() => selection.add(kind)}
+                  disabled={!user}
                   className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 w-full rounded-none border bg-gradient-to-b text-[0.66rem] font-semibold tracking-[0.24em] uppercase"
                 >
-                  Buy one
+                  Add one
                 </Button>
               </CardContent>
             </Card>
           ))}
         </div>
 
-        {/* ── Step two: name the guest ─────────────────────────────── */}
+        {/* ── Then: say who for ───────────────────────────────────── */}
         <h2 className="font-display text-vellum-100 mt-14 text-2xl tracking-[0.14em] uppercase">
           Then, say who for
         </h2>
 
         <p className="text-vellum-400/70 mt-2 text-sm italic">
           Every ticket needs the name and the birthdate of the guest who will
-          use it.
+          use it. Nothing is bought until you have finished.
         </p>
 
+        {selection.lines.length === 0 ? (
+          <p className="text-vellum-400/60 mt-6 text-sm italic">
+            You have chosen no tickets yet.
+          </p>
+        ) : (
+          <ul className="mt-6 space-y-4">
+            {selection.lines.map((line) => (
+              <li
+                key={line.id}
+                className="border-canopy-700/70 bg-canopy-900/50 rounded-none border p-5"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-3">
+                  <p className="font-display text-vellum-100 text-sm tracking-[0.1em] uppercase">
+                    {line.kindName}
+                  </p>
+                  <div className="flex items-center gap-3">
+                    <span className="text-gold-300 font-display text-sm">
+                      {(line.priceCents / 100).toLocaleString('de-DE', {
+                        style: 'currency',
+                        currency: 'EUR',
+                      })}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => selection.remove(line.id)}
+                      aria-label={`Put the ${line.kindName} back`}
+                      className="text-vellum-400/50 hover:text-oxblood-300 flex size-7 items-center justify-center"
+                    >
+                      <Trash2 className="size-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label
+                      htmlFor={`name-${line.id}`}
+                      className="font-display text-vellum-300 text-[0.68rem] tracking-[0.22em] uppercase"
+                    >
+                      Name of the guest
+                    </Label>
+                    <Input
+                      id={`name-${line.id}`}
+                      required
+                      maxLength={120}
+                      value={line.guestName}
+                      onChange={(event) =>
+                        selection.update(line.id, {
+                          guestName: event.target.value,
+                        })
+                      }
+                      className="border-canopy-700/70 bg-canopy-950/60 text-vellum-100 placeholder:text-vellum-400/40 focus-visible:border-moss-500 focus-visible:ring-moss-500/30 h-11 rounded-none"
+                      placeholder="Who is it for?"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label
+                      htmlFor={`birthdate-${line.id}`}
+                      className="font-display text-vellum-300 text-[0.68rem] tracking-[0.22em] uppercase"
+                    >
+                      Birthdate
+                    </Label>
+                    <Input
+                      id={`birthdate-${line.id}`}
+                      type="date"
+                      required
+                      value={line.guestBirthdate}
+                      onChange={(event) =>
+                        selection.update(line.id, {
+                          guestBirthdate: event.target.value,
+                        })
+                      }
+                      className="border-canopy-700/70 bg-canopy-950/60 text-vellum-100 placeholder:text-vellum-400/40 focus-visible:border-moss-500 focus-visible:ring-moss-500/30 h-11 rounded-none"
+                    />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {/* ── Then: check out ─────────────────────────────────────── */}
+        {selection.lines.length > 0 && (
+          <Card className="border-gold-700/50 bg-canopy-900/50 mt-6 rounded-none">
+            <CardContent className="flex flex-wrap items-center justify-between gap-5 pt-6">
+              <div>
+                <p className="font-display text-vellum-400/70 text-[0.66rem] tracking-[0.24em] uppercase">
+                  To pay at the gate
+                </p>
+                <p className="text-gold-300 font-display mt-1 text-2xl">
+                  {(selection.totalCents / 100).toLocaleString('de-DE', {
+                    style: 'currency',
+                    currency: 'EUR',
+                  })}
+                </p>
+                <p className="text-vellum-400/50 mt-1 text-xs">
+                  {selection.lines.length}{' '}
+                  {selection.lines.length === 1 ? 'ticket' : 'tickets'}
+                </p>
+              </div>
+
+              <Button
+                onClick={onCheckout}
+                disabled={busy || !selection.ready || !user}
+                className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 disabled:border-canopy-700 disabled:from-canopy-800/70 disabled:to-canopy-800/70 disabled:text-gold-300/90 rounded-none border bg-gradient-to-b text-[0.7rem] font-semibold tracking-[0.24em] uppercase disabled:opacity-100"
+                size="lg"
+              >
+                {busy ? 'Buying…' : 'Check out'}
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {!selection.ready && selection.lines.length > 0 && (
+          <p className="text-moss-300/80 mt-3 text-center text-sm italic">
+            Fill in the name and the birthdate of every guest to check out.
+          </p>
+        )}
+
+        {/* ── The tickets that are bought ──────────────────────────── */}
+        <h2 className="font-display text-vellum-100 mt-16 text-2xl tracking-[0.14em] uppercase">
+          Your tickets
+        </h2>
+
         {mine.loading && (
-          <p className="text-vellum-400/60 mt-8 text-sm italic">
+          <p className="text-vellum-400/60 mt-4 text-sm italic">
             Looking through your tickets…
           </p>
         )}
 
         {!mine.loading && (mine.data?.data ?? []).length === 0 && (
-          <p className="text-vellum-400/60 mt-8 text-sm italic">
+          <p className="text-vellum-400/60 mt-4 text-sm italic">
             You have no tickets yet.
           </p>
         )}
 
-        <ul className="mt-6 space-y-4">
+        <ul className="mt-4 space-y-3">
           {(mine.data?.data ?? []).map((ticket) => (
-            <TicketRow
+            <li
               key={ticket.id}
-              ticket={ticket}
-              onSaved={() => mine.reload()}
-            />
+              className="border-canopy-700/70 bg-canopy-900/50 flex flex-wrap items-center justify-between gap-3 rounded-none border p-4"
+            >
+              <div className="min-w-0">
+                <p className="font-display text-vellum-100 text-sm tracking-[0.1em] uppercase">
+                  {ticket.kind.name}
+                </p>
+                <p className="text-vellum-400/60 mt-0.5 text-xs">
+                  {ticket.guestName ?? 'Nobody named'} · code{' '}
+                  <span className="text-gold-300">{ticket.code}</span>
+                  {ticket.guestBirthdate && ` · born ${ticket.guestBirthdate}`}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {ticket.underAge && (
+                  <Badge
+                    variant="outline"
+                    className="border-oxblood-500/50 text-oxblood-300 font-display rounded-none text-[0.54rem] tracking-[0.2em] uppercase"
+                  >
+                    Under age
+                  </Badge>
+                )}
+                {ticket.isPaid ? (
+                  <Badge
+                    variant="outline"
+                    className="border-moss-600/50 text-moss-300 font-display rounded-none text-[0.54rem] tracking-[0.2em] uppercase"
+                  >
+                    Paid
+                  </Badge>
+                ) : (
+                  <Badge
+                    variant="outline"
+                    className="border-gold-700/50 text-gold-300 font-display rounded-none text-[0.54rem] tracking-[0.2em] uppercase"
+                  >
+                    Unpaid
+                  </Badge>
+                )}
+                {ticket.isUsed && (
+                  <Badge
+                    variant="outline"
+                    className="border-moss-600/50 text-moss-300 font-display rounded-none text-[0.54rem] tracking-[0.2em] uppercase"
+                  >
+                    Used
+                  </Badge>
+                )}
+              </div>
+            </li>
           ))}
         </ul>
       </div>
     </section>
-  )
-}
-
-function TicketRow({
-  ticket,
-  onSaved,
-}: {
-  ticket: Ticket
-  onSaved: () => void
-}) {
-  const [name, setName] = useState(ticket.guestName ?? '')
-  const [birthdate, setBirthdate] = useState(ticket.guestBirthdate ?? '')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  async function save() {
-    setBusy(true)
-    setError(null)
-
-    try {
-      await setTicketGuest(ticket.id, name, birthdate)
-      onSaved()
-    } catch (caught) {
-      setError(
-        caught instanceof ApiError ? caught.reason : 'That could not be saved.',
-      )
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <li className="border-canopy-700/70 bg-canopy-900/50 rounded-none border p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="font-display text-vellum-100 text-sm tracking-[0.1em] uppercase">
-            {ticket.kind.name}
-          </p>
-          <p className="text-vellum-400/60 mt-0.5 text-xs">
-            {daysLabel(ticket.kind.validDays)} · code{' '}
-            <span className="text-gold-300">{ticket.code}</span>
-          </p>
-        </div>
-
-        {ticket.isCheckedIn ? (
-          <Badge
-            variant="outline"
-            className="border-moss-600/50 text-moss-300 font-display rounded-none text-[0.58rem] tracking-[0.2em] uppercase"
-          >
-            Used
-          </Badge>
-        ) : ticket.complete ? (
-          <Badge
-            variant="outline"
-            className="border-gold-700/50 text-gold-300 font-display rounded-none text-[0.58rem] tracking-[0.2em] uppercase"
-          >
-            Named and ready
-          </Badge>
-        ) : (
-          <Badge
-            variant="outline"
-            className="border-oxblood-500/40 text-oxblood-300 font-display rounded-none text-[0.58rem] tracking-[0.2em] uppercase"
-          >
-            Needs a name
-          </Badge>
-        )}
-      </div>
-
-      {ticket.complete ? (
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-          <span className="text-vellum-200">{ticket.guestName}</span>
-          <span className="text-vellum-400/60">
-            born {ticket.guestBirthdate}
-          </span>
-          {ticket.underAge && (
-            <Badge
-              variant="outline"
-              className="border-oxblood-500/50 text-oxblood-300 font-display rounded-none text-[0.56rem] tracking-[0.2em] uppercase"
-            >
-              Under age
-            </Badge>
-          )}
-        </div>
-      ) : (
-        <div className="mt-4 space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label
-                htmlFor={`name-${ticket.id}`}
-                className="font-display text-vellum-300 text-[0.68rem] tracking-[0.22em] uppercase"
-              >
-                Name of the guest
-              </Label>
-              <Input
-                id={`name-${ticket.id}`}
-                required
-                maxLength={120}
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                className="border-canopy-700/70 bg-canopy-950/60 text-vellum-100 placeholder:text-vellum-400/40 focus-visible:border-moss-500 focus-visible:ring-moss-500/30 h-11 rounded-none"
-                placeholder="Who is it for?"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label
-                htmlFor={`birthdate-${ticket.id}`}
-                className="font-display text-vellum-300 text-[0.68rem] tracking-[0.22em] uppercase"
-              >
-                Birthdate
-              </Label>
-              <Input
-                id={`birthdate-${ticket.id}`}
-                type="date"
-                required
-                value={birthdate}
-                onChange={(event) => setBirthdate(event.target.value)}
-                className="border-canopy-700/70 bg-canopy-950/60 text-vellum-100 placeholder:text-vellum-400/40 focus-visible:border-moss-500 focus-visible:ring-moss-500/30 h-11 rounded-none"
-              />
-            </div>
-          </div>
-
-          {error && (
-            <p role="alert" className="text-oxblood-300 text-sm">
-              {error}
-            </p>
-          )}
-
-          <Button
-            onClick={save}
-            disabled={busy || !name || !birthdate}
-            className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 disabled:border-canopy-700 disabled:from-canopy-800/70 disabled:to-canopy-800/70 disabled:text-gold-300/90 rounded-none border bg-gradient-to-b text-[0.66rem] font-semibold tracking-[0.24em] uppercase disabled:opacity-100"
-          >
-            {busy ? 'Writing…' : 'Name the guest'}
-          </Button>
-        </div>
-      )}
-    </li>
   )
 }

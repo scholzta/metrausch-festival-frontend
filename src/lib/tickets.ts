@@ -23,8 +23,11 @@ export interface Ticket {
   guestBirthdate: string | null
   /** True when the guest is too young for the festival. */
   underAge: boolean
-  isCheckedIn: boolean
-  checkedInAt: string | null
+  /** Whether the money has been taken. */
+  isPaid: boolean
+  /** Whether the guest has been through the gate. */
+  isUsed: boolean
+  usedAt: string | null
   createdAt: string
   /** False while the guest details are still missing. */
   complete: boolean
@@ -49,18 +52,19 @@ export async function fetchTicketKinds(): Promise<TicketKind[]> {
   return response.data
 }
 
-export async function purchaseTickets(
-  kindId: string,
-  quantity: number,
-): Promise<{ tickets: Ticket[] }> {
-  const response = await apiFetch<{ data: { tickets: Ticket[] } }>(
-    '/tickets/purchase',
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ kindId, quantity }),
-    },
-  )
+/**
+ * The last step: the tickets have been chosen and named, and are now bought.
+ */
+export async function checkoutTickets(
+  items: { kindId: string; guestName: string; guestBirthdate: string }[],
+): Promise<{ orderId: string; totalCents: number; tickets: Ticket[] }> {
+  const response = await apiFetch<{
+    data: { orderId: string; totalCents: number; tickets: Ticket[] }
+  }>('/tickets/checkout', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ items }),
+  })
   return response.data
 }
 
@@ -143,5 +147,18 @@ export async function checkInTicket(id: string): Promise<Ticket> {
     `/staff/tickets/${id}/check-in`,
     { method: 'POST' },
   )
+  return response.data
+}
+
+/** Ticks a ticket off at the gate: paid for, and used. */
+export async function setTicketFlags(
+  id: string,
+  flags: { isPaid?: boolean; isUsed?: boolean },
+): Promise<Ticket> {
+  const response = await apiFetch<{ data: Ticket }>(`/staff/tickets/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(flags),
+  })
   return response.data
 }

@@ -149,23 +149,25 @@ ones that are gone.
 
 ### Tickets
 
-`/tickets` is the ticket shop, and it is two steps, because a ticket is for
-a person and not for a wallet.
+`/tickets` is the ticket shop, and it is three steps, because a ticket is for
+a person and not for a wallet. **Nothing is bought until the last step.**
 
-**First, buy.** Each kind of ticket is on sale with its price and the days it
-covers. Buying one writes down a ticket with a code, but nobody is named on it
-yet.
+1. **First, choose.** Each kind of ticket is on sale with its price and the
+   days it covers. _Add one_ puts it in your selection.
+2. **Then, say who for.** Every ticket you have chosen needs the name and
+   the birthdate of the guest who will use it. The selection is kept in
+   `localStorage`, so a reload does not lose it.
+3. **Then, check out.** One button, enabled only when every guest is named.
+   The tickets are bought, priced by the server, and given a code each.
 
-**Then, say who for.** Every ticket you have needs the name and the birthdate
-of the guest who will use it. Until that is filled in, the ticket shows as
-needing a name, and the gate will refuse it.
-
-A guest who is under the minimum age is flagged, so the staff know to ask for
-identification.
+Your bought tickets are listed underneath, with their code and whether they
+have been paid for. A guest who is under the minimum age is flagged, so the
+staff know to ask for identification.
 
 `/moderation/tickets` is where staff add the kinds of ticket — a name, a
-price and the days it covers — and work the gate: look a ticket up by its
-code, or hand one over from the list.
+price and the days it covers — and work the gate: every ticket in a list with
+a **Paid** and a **Used** tick-box each, and a lookup by the code the guest
+shows.
 
 ## Scripts
 
