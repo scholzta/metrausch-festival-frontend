@@ -9,6 +9,7 @@ import GrimoirePage from '@/pages/grimoire-page.tsx'
 import HomePage from '@/pages/home-page.tsx'
 import LineupPage from '@/pages/lineup-page.tsx'
 import LoginPage from '@/pages/login-page.tsx'
+import MerchAdminPage from '@/pages/merch-admin-page.tsx'
 import MerchPage from '@/pages/merch-page.tsx'
 import ModerationPage from '@/pages/moderation-page.tsx'
 import NotFoundPage from '@/pages/not-found-page.tsx'
@@ -62,6 +63,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireRole roles={['MODERATOR', 'ADMIN']}>
             <SchedulePage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: 'moderation/merch',
+        element: (
+          <RequireRole roles={['MODERATOR', 'ADMIN']}>
+            <MerchAdminPage />
           </RequireRole>
         ),
       },

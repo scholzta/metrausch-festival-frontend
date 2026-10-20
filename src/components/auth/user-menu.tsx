@@ -102,6 +102,12 @@ export function UserMenu() {
             >
               <Link to="/moderation/schedule">Set a time and a place</Link>
             </DropdownMenuItem>
+            <DropdownMenuItem
+              asChild
+              className="font-display text-[0.68rem] tracking-[0.2em] uppercase"
+            >
+              <Link to="/moderation/merch">The stall</Link>
+            </DropdownMenuItem>
           </>
         )}
 

@@ -47,6 +47,7 @@ The site is a single-page app with real routes, handled by React Router 8.
 | `/moderation`           | `moderation-page`    | moderators and admins          |
 | `/moderation/programme` | `programme-page`     | moderators and admins          |
 | `/moderation/schedule`  | `schedule-page`      | moderators and admins          |
+| `/moderation/merch`     | `merch-admin-page`   | moderators and admins          |
 | `/admin`                | `admin-page`         | admins only                    |
 | `/auth/callback`        | `auth-callback-page` | the return from Google sign-in |
 | anything else           | `not-found-page`     | — (404)                        |
@@ -121,6 +122,24 @@ The day list comes from `site.dates`, so the form can only offer days the
 festival actually runs. A set that ends earlier than it starts is taken to
 run past midnight and finish the next morning, which is how most sets at a
 festival actually go.
+
+### The merch shop
+
+`/merch` is the shop. Each ware shows its picture, its price, and the sizes
+and colours it is made in — an item with only one size shows only that, and
+one with neither is just a thing. A ware cannot be added to the basket until
+the options are chosen.
+
+The basket lives in `src/context/basket-context.tsx` and is kept in
+`localStorage`, so it survives a reload. Placing the order asks the API to
+price it: the shop never decides what something costs, and the total that
+comes back is the one that is charged. Nothing is taken until the wares are
+handed over at the stall, so an order is marked `PENDING` until a moderator
+marks it collected.
+
+`/moderation/merch` is where staff add wares — name, price, picture, and the
+sizes and colours as comma-separated lists — and take down the ones that are
+gone.
 
 ## Scripts
 

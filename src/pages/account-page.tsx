@@ -11,6 +11,8 @@ import {
 } from '@/components/ui/card'
 import { OrnamentRule } from '@/components/layout/ornament-rule'
 import { useAuth } from '@/context/auth-context.tsx'
+import { useApi } from '@/hooks/use-api.ts'
+import { formatPrice, type Order } from '@/lib/merch.ts'
 import type { Role } from '@/lib/auth.ts'
 
 const ROLE_LABELS: Record<Role, string> = {
@@ -124,7 +126,106 @@ export default function AccountPage() {
             </div>
           </CardContent>
         </Card>
+        <Card className="border-canopy-700/70 bg-canopy-900/50 mt-10 rounded-none">
+          <CardHeader>
+            <CardTitle className="font-display text-vellum-100 text-lg tracking-[0.14em] uppercase">
+              Your orders
+            </CardTitle>
+            <CardDescription className="text-vellum-400/70">
+              What you have ordered, and whether you have collected it.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Orders />
+          </CardContent>
+        </Card>
       </div>
     </section>
+  )
+}
+
+function Orders() {
+  const { data, loading, error } = useApi<{ data: Order[] }>('/orders')
+
+  if (loading) {
+    return (
+      <p className="text-vellum-400/60 py-6 text-center text-sm italic">
+        Looking in the ledger…
+      </p>
+    )
+  }
+
+  if (error) {
+    return <p className="text-oxblood-300 py-6 text-center text-sm">{error}</p>
+  }
+
+  const orders = data?.data ?? []
+
+  if (orders.length === 0) {
+    return (
+      <p className="text-vellum-400/60 py-6 text-center text-sm italic">
+        You have not ordered anything yet. The stall is open.
+      </p>
+    )
+  }
+
+  return (
+    <ul className="space-y-6">
+      {orders.map((order) => (
+        <li key={order.id} className="border-canopy-800/70 border-b pb-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <p className="text-vellum-400/60 text-xs tracking-[0.2em] uppercase">
+              Ordered{' '}
+              {new Date(order.createdAt).toLocaleDateString('en-GB', {
+                day: 'numeric',
+                month: 'long',
+              })}
+            </p>
+            <span className="text-gold-300 font-display text-lg">
+              {formatPrice(order.totalCents)}
+            </span>
+          </div>
+
+          <ul className="mt-3 space-y-2">
+            {order.merchItems.map((line) => (
+              <li
+                key={line.id}
+                className="flex flex-wrap items-baseline justify-between gap-3 text-sm"
+              >
+                <span className="text-vellum-200">
+                  {line.quantity} × {line.merch.name}
+                  {(line.selectedSize || line.selectedColor) && (
+                    <span className="text-vellum-400/60">
+                      {' '}
+                      (
+                      {[line.selectedSize, line.selectedColor]
+                        .filter(Boolean)
+                        .join(', ')}
+                      )
+                    </span>
+                  )}
+                </span>
+                <Badge
+                  variant="outline"
+                  className={`font-display rounded-none text-[0.56rem] tracking-[0.2em] uppercase ${
+                    line.pickupStatus === 'COLLECTED'
+                      ? 'border-moss-600/50 text-moss-300'
+                      : line.pickupStatus === 'CANCELLED'
+                        ? 'border-oxblood-500/40 text-oxblood-300'
+                        : 'border-gold-700/50 text-gold-300'
+                  }`}
+                >
+                  {line.pickupStatus === 'COLLECTED'
+                    ? 'Collected'
+                    : line.pickupStatus === 'CANCELLED'
+                      ? 'Cancelled'
+                      : 'Waiting for you'}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
   )
 }
