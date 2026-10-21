@@ -69,7 +69,7 @@ export default function MerchPage() {
           {t('merch.collectionNote')}{' '}
           <Badge
             variant="outline"
-            className="border-moss-600/50 text-moss-300 font-display rounded-none text-[0.58rem] tracking-[0.2em] uppercase"
+            className="border-moss-600/50 ml-2 text-moss-300 font-display rounded-none text-[0.58rem] tracking-[0.2em] uppercase"
           >
             {t('merch.payOnCollection')}
           </Badge>

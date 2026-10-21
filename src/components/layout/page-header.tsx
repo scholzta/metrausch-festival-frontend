@@ -24,7 +24,7 @@ export function PageHeader({
       </h1>
       <OrnamentRule className="text-moss-600/70 mt-6 h-4 w-64" />
       {note && (
-        <p className="text-vellum-400/70 mt-5 max-w-xl text-sm italic">
+        <p className="text-vellum-400/70 my-5 max-w-xl text-sm italic">
           {note}
         </p>
       )}

@@ -69,15 +69,6 @@ export default function StagesPage() {
                   <p className="text-vellum-300/70 text-sm leading-relaxed">
                     {place.description}
                   </p>
-                  {place.capacity !== null && (
-                    <p className="text-vellum-400/50 font-display text-[0.62rem] tracking-[0.24em] uppercase">
-                      {t('stages.holds', {
-                        count: new Intl.NumberFormat(
-                          localeFor(i18n.language),
-                        ).format(place.capacity),
-                      })}
-                    </p>
-                  )}
                 </CardContent>
               </Card>
             ))}

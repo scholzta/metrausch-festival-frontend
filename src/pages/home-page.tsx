@@ -49,8 +49,7 @@ export default function HomePage() {
           <OrnamentRule className="text-moss-600/80 mt-10 h-4 w-72" />
 
           <p className="text-vellum-300/80 mt-8 max-w-xl text-lg leading-relaxed italic">
-            {t('home.tagline', { count: festivalDays.length })}{' '}
-            {t('home.heroText')}
+            {t('home.heroText', {count: festivalDays.length })}
           </p>
 
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
