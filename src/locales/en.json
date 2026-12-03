@@ -226,7 +226,74 @@
   "notFound": {
     "eyebrow": "A wrong turning",
     "text": "There is no path here. The forest has grown over this one, and the lanterns have long since gone out.",
-    "back": "Back to the clearing"
+    "back": "Back to the clearing",
+    "game": {
+      "terminal": "metrausch://wood/lost",
+      "steps_one": "{{count}} step",
+      "steps_other": "{{count}} steps",
+      "bag": "bag",
+      "bagEmpty": "empty",
+      "restart": "begin again",
+      "whatNow": "What do you do?",
+      "welcome": "The path ends here. Something has grown over it.",
+      "items": {
+        "stone": "a smooth stone"
+      },
+      "ending": {
+        "title": "The gate",
+        "text": "You walk out of the wood and into the lights of the festival, and the bell is still going, thinner now, like something remembered.",
+        "home": "Back to the clearing",
+        "again": "Walk it again"
+      },
+      "scenes": {
+        "deadPath": {
+          "title": "The path that ended",
+          "text": "You followed the lanterns up the hill and then they stopped. There is no path here — the wood has taken it back, fern and bramble down to the roots. A stone marker leans where the trail should be, and beside it a single lantern stands, unlit, with a smooth grey stone at its foot.",
+          "choices": {
+            "marker": "read the marker",
+            "stone": "pick up the stone",
+            "lantern": "strike a light from the stone",
+            "west": "go west"
+          },
+          "outcomes": {
+            "marker": "The marker is old and soft with lichen, but a number has been cut into it: 404. Below that, in a fresher hand, it says: THE BELL RINGS WHEN THE LANTERN IS LIT.",
+            "stone": "The stone is cool in your palm, smooth as a river has made it, with a little iron in it. It has been carried this way before.",
+            "lantern": "You strike the stone against the lantern's iron frame and a spark leaps to the moss-wick. The wick catches. The wood stops being dark, and the lanterns come back one by one down the path you came by — all the way to the gate.",
+            "west": "West is not a way at all, but the ferns lean out of your way."
+          }
+        },
+        "fernGlen": {
+          "title": "The fern glen",
+          "text": "The ground drops into a hollow full of fern and the light comes down green. A brook runs through it, no wider than a boot, over black stones, and flat stones cross it and climb out of sight on the far side. Far off there is a sound, at intervals, like a bell being rung by nobody.",
+          "choices": {
+            "cross": "cross the brook",
+            "listen": "listen to the sound",
+            "back": "go back east"
+          },
+          "outcomes": {
+            "cross": "The flat stones hold. On the far side the air is colder, and the sound is nearer.",
+            "listen": "It is a bell, and it has been ringing a long time, and no one is ringing it.",
+            "back": "You climb back up to the marker and the lantern."
+          }
+        },
+        "bellHollow": {
+          "title": "The bell in the hollow",
+          "text": "An old oak stands in the hollow with a bell hung from a beam between its branches. The rope is frayed to a thread. At the foot of it hangs an iron cradle, and the cradle wants a weight. The festival is somewhere beyond the trees, but the way there is not a path — it is a matter of ringing the right thing.",
+          "choices": {
+            "ring": "ring the bell",
+            "cradle": "look at the cradle",
+            "climb": "climb the oak",
+            "south": "go back south"
+          },
+          "outcomes": {
+            "ring": "You set the stone in the cradle and pull. The bell goes off like a struck plate and the sound rolls out through the trees. Every lantern in the wood lights at once, and the gate that was not there before is simply there.",
+            "cradle": "An iron cradle on a frayed rope. It wants a weight — something smooth and heavy enough to sit in it, and to hold while you pull.",
+            "climb": "You get half way up before the bark goes under your hand. From there you can see the festival over the roof of the trees: a long row of lights, and a band that has been playing for hours.",
+            "south": "You go back down the slope, through the fern, to the brook."
+          }
+        }
+      }
+    }
   },
   "settings": {
     "eyebrow": "Your Account",

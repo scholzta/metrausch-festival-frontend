@@ -61,6 +61,61 @@ Every page lives in `src/pages/`, and `RootLayout` wraps them all in the
 header and footer. The header's active link comes from React Router's
 `NavLink`, so it follows the URL without any state of its own.
 
+### The 404 adventure
+
+The page for a path that does not exist is a small text adventure: a
+terminal with a scene, a description of it, and buttons for what may be
+done there.
+
+| File                          | What it holds                        |
+| ----------------------------- | ------------------------------------ |
+| `config/lost-adventure.ts`    | The scenes, the choices and the keys |
+| `hooks/use-lost-adventure.ts` | The state of the walk                |
+| `hooks/use-typewriter.ts`     | The text that prints itself          |
+| `components/lost/`            | The terminal window and the game     |
+
+A scene is a place and a list of choices:
+
+```ts
+{
+  id: 'fernGlen',
+  choices: [
+    { id: 'cross', to: 'bellHollow' },
+    { id: 'listen', sets: ['heardBell'] },
+    { id: 'back', to: 'deadPath' },
+  ],
+}
+```
+
+The words live in the translation files, under paths that follow from the
+ids:
+
+```
+notFound.game.scenes.<sceneId>.title
+notFound.game.scenes.<sceneId>.text
+notFound.game.scenes.<sceneId>.choices.<choiceId>
+notFound.game.scenes.<sceneId>.outcomes.<choiceId>
+notFound.game.items.<itemId>
+```
+
+So a new scene is two steps: add it to `lostAdventure.scenes` and write its
+words in `src/locales/en.json` and `src/locales/de.json`.
+
+A choice may do a few things:
+
+| Field             | What it does                                    |
+| ----------------- | ----------------------------------------------- |
+| `to`              | The scene it leads to                           |
+| `once`            | It is offered a single time                     |
+| `gives` / `takes` | Things in the bag                               |
+| `sets` / `clears` | Flags that stay raised, or are lowered          |
+| `requiresItems`   | It is only offered with those things in the bag |
+| `requiresFlags`   | It is only offered once those flags are raised  |
+| `ends`            | Taking it finishes the walk                     |
+
+A choice without an outcome prints nothing, so a scene can be put together
+without words for every one of its buttons.
+
 ### The tools
 
 Clicking the profile name in the header opens a menu with:
@@ -219,15 +274,18 @@ shows.
 src/
 ├── components/
 │   ├── layout/       # SiteHeader, RootLayout, BrandMark, Canopy, TreeLine, …
+│   ├── lost/         # the 404 text adventure
 │   ├── offerings/    # the "In the Wood" cards and their symbols
 │   └── ui/          # shadcn/ui components (generated, do not edit by hand)
 ├── config/
+│   ├── lost-adventure.ts # the scenes of the 404 adventure
 │   ├── navigation.ts # nav items and their runes
 │   ├── offerings.ts  # the festival offerings on the landing page
 │   └── site.ts       # site metadata, plus derived days and year
 ├── hooks/
 │   ├── use-api.ts    # typed fetch with loading and error state
-│   └── use-bands.ts  # the lineup, built on use-api
+│   ├── use-bands.ts  # the lineup, built on use-api
+│   └── use-lost-adventure.ts # the state of the 404 walk
 ├── lib/
 │   ├── api.ts        # typed API client
 │   ├── env.ts        # typed access to VITE_* environment variables

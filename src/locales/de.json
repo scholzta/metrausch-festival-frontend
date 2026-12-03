@@ -215,7 +215,74 @@
   "notFound": {
     "eyebrow": "Falsch abgebogen",
     "text": "Hier führt kein Pfad entlang. Der Wald ist darüber hinweggewachsen und die Laternen sind längst verloschen.",
-    "back": "Zurück zur Lichtung"
+    "back": "Zurück zur Lichtung",
+    "game": {
+      "terminal": "Wald - verirrt",
+      "steps_one": "{{count}} Schritt",
+      "steps_other": "{{count}} Schritte",
+      "bag": "Beutel",
+      "bagEmpty": "leer",
+      "restart": "neu beginnen",
+      "whatNow": "Was tust du?",
+      "welcome": "Der Pfad endet hier. Etwas ist über ihn gewachsen.",
+      "items": {
+        "stone": "ein glatter Stein"
+      },
+      "ending": {
+        "title": "Das Tor",
+        "text": "Du gehst aus dem Wald hinaus und in das Licht des Festivals, und die Glocke geht noch immer, dünner jetzt, wie etwas Erinnertes.",
+        "home": "Zurück zur Lichtung",
+        "again": "Noch einmal gehen"
+      },
+      "scenes": {
+        "deadPath": {
+          "title": "Der Pfad, der endete",
+          "text": "Du bist den Laternen den Hügel hinauf gefolgt, und dann hörten sie auf. Hier führt kein Pfad entlang — der Wald hat ihn zurückgenommen, Farn und Brombeere bis zu den Wurzeln. Ein Steinzeichen neigt sich dorthin, wo der Weg sein sollte, und daneben steht eine einzelne Laterne, unausgebrannt, mit einem glatten grauen Stein zu ihren Füßen.",
+          "choices": {
+            "marker": "lies das steinzeichen",
+            "stone": "nimm den stein auf",
+            "lantern": "schlage ein feuer aus dem stein",
+            "west": "geh westwärts"
+          },
+          "outcomes": {
+            "marker": "Das Zeichen ist alt und weich von Flechten, aber eine Zahl ist eingeschnitten: 404. Darunter steht in frischerer Hand: DIE GLOCKE LÄUTET, WENN DIE LATERNE BRENNT.",
+            "stone": "Der Stein ist kühl in deiner Hand, glatt, wie ein Fluss ihn gemacht hat, und ein wenig Eisen ist darin. Er ist schon einmal hierher getragen worden.",
+            "lantern": "Du schlägst den Stein gegen den eisernen Rahmen der Laterne, und ein Funke springt in den Moosdocht. Der Docht fängt. Der Wald hört auf, dunkel zu sein, und die Laternen kommen Stück für Stück zurück auf dem Weg, den du gekommen bist — bis zum Tor.",
+            "west": "Westwärts ist gar kein Weg, aber der Farn neigt sich aus deinem Weg."
+          }
+        },
+        "fernGlen": {
+          "title": "Die Farnschlucht",
+          "text": "Der Boden fällt in eine Senke voller Farn, und das Licht kommt grün herab. Ein Bach läuft hindurch, nicht breiter als ein Stiefel, über schwarzen Steinen, und flache Steine queren ihn und steigen auf der anderen Seite aus dem Blick. Weit entfernt gibt es einen Ton, von Zeit zu Zeit, wie eine Glocke, die niemand läutet.",
+          "choices": {
+            "cross": "überquer den bach",
+            "listen": "horch auf den ton",
+            "back": "geh zurück nach osten"
+          },
+          "outcomes": {
+            "cross": "Die flachen Steine halten. Auf der anderen Seite ist die Luft kälter, und der Ton ist näher.",
+            "listen": "Es ist eine Glocke, und sie läutet seit langer Zeit, und niemand läutet sie.",
+            "back": "Du steigst wieder hinauf zum Zeichen und zur Laterne."
+          }
+        },
+        "bellHollow": {
+          "title": "Die Glocke in der Senke",
+          "text": "Eine alte Eiche steht in der Senke, und zwischen ihren Ästen hängt an einem Balken eine Glocke. Das Seil ist bis auf einen Faden ausgefranst. Unten hängt eine eiserne Wiege, und die Wiege will eine Last. Das Festival liegt irgendwo jenseits der Bäume, aber der Weg dorthin ist kein Pfad — es ist eine Sache des richtigen Läutens.",
+          "choices": {
+            "ring": "läute die glocke",
+            "cradle": "betrachte die wiege",
+            "climb": "klettere auf die eiche",
+            "south": "geh zurück nach süden"
+          },
+          "outcomes": {
+            "ring": "Du legst den Stein in die Wiege und ziehst. Die Glocke schlägt an wie eine geschlagene Platte, und der Ton rollt hinaus durch die Bäume. Jede Laterne im Wald geht auf einmal an, und das Tor, das vorher nicht da war, ist einfach da.",
+            "cradle": "Eine eiserne Wiege an einem ausgefransten Seil. Sie will eine Last — etwas Glattes und Schweres, das hineinpasst und hält, während du ziehst.",
+            "climb": "Du kommst halb hinauf, bevor die Rinde unter deiner Hand nachgibt. Von dort siehst du das Festival über die Wipfel hinweg: eine lange Reihe Lichter und ein Band, das seit Stunden spielt.",
+            "south": "Du gehst wieder den Hang hinunter, durch den Farn, zum Bach."
+          }
+        }
+      }
+    }
   },
   "settings": {
     "eyebrow": "Dein Konto",
