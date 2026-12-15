@@ -4,7 +4,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageHeader } from '@/components/layout/page-header'
 import { useApi } from '@/hooks/use-api.ts'
-import { localeFor } from '@/lib/locale.ts'
 
 interface FestivalLocation {
   location: string
@@ -15,7 +14,7 @@ interface FestivalLocation {
 }
 
 export default function StagesPage() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { data, loading, error } = useApi<{ data: FestivalLocation[] }>(
     '/locations',
   )

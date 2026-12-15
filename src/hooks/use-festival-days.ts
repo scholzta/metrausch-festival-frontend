@@ -18,20 +18,23 @@ export function useFestivalDays(): NamedFestivalDay[] {
   const { i18n } = useTranslation()
   const locale = localeFor(i18n.language)
 
-  return useMemo(
-    () =>
-      festivalDays.map((day) => ({
+ return useMemo(
+  () =>
+    festivalDays.map((day) => {
+      const targetDate = new Date(day.at)
+      return {
         ...day,
         day: new Intl.DateTimeFormat(locale, {
           weekday: 'long',
           timeZone: 'UTC',
-        }).format(day.at),
+        }).format(targetDate),
         date: new Intl.DateTimeFormat(locale, {
           day: 'numeric',
           month: 'long',
           timeZone: 'UTC',
-        }).format(day.at),
-      })),
-    [locale],
-  )
+        }).format(targetDate),
+      }
+    }),
+  [locale],
+)
 }

@@ -56,7 +56,7 @@
   "home": {
     "tagline_one": "{{count}} day. One sacred ground. Pure electronic music.",
     "tagline_other": "{{count}} days. One sacred ground. Pure electronic music.",
-    "heroText": "Techno beneath the open sky, and the old stones have not seen a crowd like this in centuries.",
+    "heroText": "Folk, fire, and the old world. Live music under the open sky, crackling campfires, and adventure in the heart of the forest in a place that has called for community and freedom for centuries.",
     "claimTicket": "Claim thy ticket",
     "seeLineup": "See the lineup",
     "orderOfActs": "The Order of Acts",
@@ -119,7 +119,7 @@
     "basketWithCount_one": "Your basket ({{count}})",
     "basketWithCount_other": "Your basket ({{count}})",
     "empty": "The stall is bare for now. Come back when the carts arrive.",
-    "collectionNote": "Every order is waiting for you at the stall.",
+    "collectionNote": "Every payed order is waiting for you at the stall.",
     "payOnCollection": "Pay on collection",
     "size": "Size",
     "colour": "Colour",

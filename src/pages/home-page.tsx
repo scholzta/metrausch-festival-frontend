@@ -24,6 +24,8 @@ export default function HomePage() {
   const festivalDays = useFestivalDays()
   const language = useContentLanguage()
 
+  console.log(festivalDays)
+
   return (
     <>
       {/* ── Hero ───────────────────────────────────────────────── */}
@@ -57,7 +59,8 @@ export default function HomePage() {
               size="lg"
               className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 hover:from-gold-200 hover:to-gold-600 rounded-none border bg-gradient-to-b text-[0.7rem] font-semibold tracking-[0.26em] uppercase shadow-[0_0_24px_rgba(212,175,55,0.3)] transition-all hover:shadow-[0_0_34px_rgba(212,175,55,0.5)]"
             >
-              {t('home.claimTicket')}
+              
+              <Link to="/tickets">{t('nav.tickets')}</Link>
             </Button>
             <Button
               size="lg"

@@ -81,12 +81,18 @@ export const festivalDays: FestivalDay[] = (() => {
     cursor < end;
     cursor.setUTCDate(cursor.getUTCDate() + 1)
   ) {
-    days.push({ iso: cursor.toISOString().slice(0, 10), at: cursor })
+    days.push({
+      iso: cursor.toISOString().slice(0, 10),
+      at: new Date(cursor),
+    })
   }
 
   // A one-day festival has the same start and end.
   if (days.length === 0) {
-    days.push({ iso: start.toISOString().slice(0, 10), at: start })
+    days.push({
+      iso: start.toISOString().slice(0, 10),
+      at: new Date(start),
+    })
   }
 
   return days

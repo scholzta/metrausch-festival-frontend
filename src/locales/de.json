@@ -54,7 +54,7 @@
     "switch": "Sprache ändern"
   },
   "home": {
-    "heroText": "{{count}} Tage. Ein heiliger Boden. Reine elektronische Musik. Techno unter freiem Himmel, und die alten Steine haben seit Jahrhunderten keine solche Menge mehr gesehen.",
+    "heroText": "Folk, Feuer und alte Welt. Live-Musik unter freiem Himmel, knisternde Lagerfeuer und Abenteuer im Herzen des Waldes an einem Ort, der seit Jahrhunderten nach Gemeinschaft und Freiheit ruft.",
     "claimTicket": "Sichere dir dein Ticket",
     "seeLineup": "Lineup ansehen",
     "orderOfActs": "Die Acts",
@@ -109,7 +109,7 @@
     "basketEmpty": "Dein Korb ist leer",
     "basketWithCount": "Dein Korb ({{count}})",
     "empty": "Der Stand ist vorerst leer. Komm wieder, wenn die Karren eintreffen.",
-    "collectionNote": "Jede Bestellung wartet auf dem Festival auf dich.",
+    "collectionNote": "Jede bezahlte Bestellung wartet auf dem Festival auf dich.",
     "payOnCollection": "Für die Bezahlung erhältst du eine Mail",
     "size": "Größe",
     "colour": "Farbe",
