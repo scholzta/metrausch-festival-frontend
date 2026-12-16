@@ -3,6 +3,7 @@ import { Menu } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink } from 'react-router'
 
+import { useAuth } from '@/context/auth-context.tsx'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -24,6 +25,7 @@ import { TreeLine } from './tree-line'
 
 export function SiteHeader() {
   const { t } = useTranslation()
+  const { user } = useAuth()
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -197,15 +199,35 @@ export function SiteHeader() {
                     <div className="from-canopy-950 pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t to-transparent" />
                   </nav>
 
-                  <div className="relative px-8 pt-4 pb-8">
-                    <Button
-                      onClick={() => setMenuOpen(false)}
-                      className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 mx-auto w-full max-w-sm rounded-none border bg-gradient-to-b text-[0.68rem] font-semibold tracking-[0.24em] uppercase"
-                      size="lg"
-                    >
-                      {t('nav.tickets')}
-                    </Button>
-                  </div>
+                  <div className="relative flex flex-col gap-3 px-8 pt-4 pb-8">
+                    {!user && (
+  <Button
+    asChild
+    variant="outline"
+    className="border-moss-600/60 bg-canopy-900/60 font-display text-vellum-200 hover:border-moss-400 hover:bg-canopy-800 hover:text-gold-200 mx-auto w-full max-w-sm rounded-none text-[0.68rem] tracking-[0.24em] uppercase"
+    size="lg"
+  >
+    <Link to="/login" onClick={() => setMenuOpen(false)}>
+      {t('auth.signIn')}
+    </Link>
+  </Button>
+
+                    )}
+
+                    {user && (
+                    <UserMenu />
+                    )}
+
+  <Button
+    asChild
+    className="border-gold-600/60 from-gold-300 via-gold-500 to-gold-700 font-display text-canopy-950 mx-auto w-full max-w-sm rounded-none border bg-gradient-to-b text-[0.68rem] font-semibold tracking-[0.24em] uppercase"
+    size="lg"
+  >
+    <Link to="/tickets" onClick={() => setMenuOpen(false)}>
+      {t('nav.tickets')}
+    </Link>
+  </Button>
+</div>
                 </div>
               </SheetContent>
             </Sheet>
