@@ -25,6 +25,7 @@ import SettingsPage from '@/pages/settings-page.tsx'
 import StagesPage from '@/pages/stages-page.tsx'
 import TimetablePage from '@/pages/timetable-page.tsx'
 import TicketsPage from '@/pages/tickets-page.tsx'
+import VerifyEmailPage from '@/pages/verify-email-page.tsx'
 
 export const router = createBrowserRouter([
   {
@@ -41,6 +42,7 @@ export const router = createBrowserRouter([
 
       { path: 'login', element: <LoginPage /> },
       { path: 'register', element: <RegisterPage /> },
+      { path: 'auth/verify-email', element: <VerifyEmailPage /> },
       { path: 'auth/callback', element: <AuthCallbackPage /> },
       { path: 'settings', element: <SettingsPage /> },
 

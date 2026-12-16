@@ -21,6 +21,7 @@ import {
   writeToken,
   type AuthUser,
   type Role,
+  type RegisterResponse
 } from '@/lib/auth.ts'
 
 interface AuthContextValue {
@@ -34,7 +35,7 @@ interface AuthContextValue {
     email: string
     password: string
     fullName: string
-  }) => Promise<AuthUser>
+  }) => Promise<RegisterResponse>
   logout: () => Promise<void>
   /** Signs in with a token handed over by the Google callback. */
   adoptToken: (token: string) => Promise<AuthUser>
@@ -95,15 +96,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   )
 
-  const register = useCallback(
-    async (input: { email: string; password: string; fullName: string }) => {
-      const result = await registerRequest(input)
-      setUser(result.user)
-      return result.user
-    },
-    [],
-  )
-
+const register = useCallback(
+  async (input: { email: string; password: string; fullName: string }) => {
+    return registerRequest(input)
+  },
+  [],
+)
   const logout = useCallback(async () => {
     await logoutRequest()
     setUser(null)

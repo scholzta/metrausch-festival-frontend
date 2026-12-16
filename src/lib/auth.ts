@@ -16,21 +16,41 @@ export interface AuthResponse {
   token: string
 }
 
+export interface RegisterResponse {
+  user: AuthUser
+  message: string
+}
+
 export { clearToken, readToken, writeToken }
 
 export async function register(input: {
   email: string
   password: string
   fullName: string
-}): Promise<AuthResponse> {
-  const response = await apiFetch<{ data: AuthResponse }>('/auth/register', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  })
+}): Promise<RegisterResponse> {
+  const response = await apiFetch<{ data: RegisterResponse }>(
+    '/auth/register',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    },
+  )
 
-  writeToken(response.data.token)
   return response.data
+}
+
+export async function verifyEmail(token: string): Promise<string> {
+  const response = await apiFetch<{ data: { message: string } }>(
+    '/auth/verify-email',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token }),
+    },
+  )
+
+  return response.data.message
 }
 
 export async function login(input: {
@@ -45,6 +65,21 @@ export async function login(input: {
 
   writeToken(response.data.token)
   return response.data
+}
+
+export async function resendVerificationEmail(
+  email: string,
+): Promise<string> {
+  const response = await apiFetch<{ data: { message: string } }>(
+    '/auth/resend-verification',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    },
+  )
+
+  return response.data.message
 }
 
 export async function logout(): Promise<void> {

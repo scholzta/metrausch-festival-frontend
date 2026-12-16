@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -12,33 +12,33 @@ import { ApiError, translateApiMessage } from '@/lib/api.ts'
 export default function RegisterPage() {
   const { t } = useTranslation()
   const { register } = useAuth()
-  const navigate = useNavigate()
 
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setError(null)
-    setBusy(true)
+async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  event.preventDefault()
+  setError(null)
+  setSuccess(null)
+  setBusy(true)
 
-    try {
-      await register({ fullName, email, password })
-      navigate('/account', { replace: true })
-    } catch (caught) {
-      setError(
-        caught instanceof ApiError
-          ? translateApiMessage(caught.message, t)
-          : t('auth.gateWouldNotOpen'),
-      )
-    } finally {
-      setBusy(false)
-    }
+  try {
+    const result = await register({ fullName, email, password })
+    setSuccess(result.message)
+  } catch (caught) {
+    setError(
+      caught instanceof ApiError
+        ? translateApiMessage(caught.message, t)
+        : t('auth.gateWouldNotOpen'),
+    )
+  } finally {
+    setBusy(false)
   }
-
+}
   return (
     <section className="px-6 py-20">
       <div className="mx-auto max-w-md">
@@ -52,6 +52,23 @@ export default function RegisterPage() {
           <OrnamentRule className="text-moss-600/70 mt-6 h-4 w-56" />
         </div>
 
+        {success ? (
+  <div
+    role="status"
+    className="border-moss-600/40 bg-canopy-900/50 mt-10 space-y-4 border p-7 text-center"
+  >
+    <p className="text-vellum-100">{success}</p>
+    <p className="text-vellum-400 text-sm">
+      Check your inbox and follow the verification link to activate your account.
+    </p>
+    <Link
+      to="/login"
+      className="text-gold-400 underline-offset-4 hover:underline"
+    >
+      {t('auth.signIn')}
+    </Link>
+  </div>
+) : (
         <form
           onSubmit={onSubmit}
           className="border-canopy-700/70 bg-canopy-900/50 mt-10 space-y-5 rounded-none border p-7"
@@ -144,6 +161,7 @@ export default function RegisterPage() {
             </Link>
           </p>
         </form>
+        )}
       </div>
     </section>
   )

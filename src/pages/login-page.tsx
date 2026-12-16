@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label'
 import { OrnamentRule } from '@/components/layout/ornament-rule'
 import { useAuth } from '@/context/auth-context.tsx'
 import { ApiError, translateApiMessage } from '@/lib/api.ts'
-import { googleSignInUrl } from '@/lib/auth.ts'
+import { googleSignInUrl, resendVerificationEmail } from '@/lib/auth.ts'
 
 export default function LoginPage() {
   const { t } = useTranslation()
@@ -20,6 +20,9 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [resendMessage, setResendMessage] = useState<string | null>(null)
+const [resendError, setResendError] = useState<string | null>(null)
+const [resending, setResending] = useState(false)
 
   const from = (location.state as { from?: string } | null)?.from ?? '/account'
 
@@ -55,6 +58,25 @@ export default function LoginPage() {
     }
   }
 
+  async function onResendVerification() {
+  setResendMessage(null)
+  setResendError(null)
+  setResending(true)
+
+  try {
+    const message = await resendVerificationEmail(email)
+    setResendMessage(message)
+  } catch (caught) {
+    setResendError(
+      caught instanceof ApiError
+        ? translateApiMessage(caught.message, t)
+        : 'Could not send the verification email. Please try again.',
+    )
+  } finally {
+    setResending(false)
+  }
+}
+
   return (
     <section className="px-6 py-20">
       <div className="mx-auto max-w-md">
@@ -85,7 +107,11 @@ export default function LoginPage() {
               autoComplete="email"
               required
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => {
+              setEmail(event.target.value)
+              setResendMessage(null)
+                setResendError(null)
+              }}
               className="border-canopy-700/70 bg-canopy-950/60 text-vellum-100 placeholder:text-vellum-400/40 focus-visible:border-moss-500 focus-visible:ring-moss-500/30 h-11 rounded-none"
               placeholder="you@example.com"
             />
@@ -160,6 +186,28 @@ export default function LoginPage() {
             </Link>
           </p>
         </form>
+        <div className="mt-5 space-y-3 text-center">
+  <button
+    type="button"
+    onClick={onResendVerification}
+    disabled={resending || !email.trim()}
+    className="text-gold-400 text-sm underline-offset-4 hover:underline disabled:opacity-40"
+  >
+    {resending ? 'Sending…' : 'Didn’t receive your verification email? Resend it'}
+  </button>
+
+  {resendMessage && (
+    <p role="status" className="text-vellum-300 text-sm">
+      {resendMessage}
+    </p>
+  )}
+
+  {resendError && (
+    <p role="alert" className="text-oxblood-300 text-sm">
+      {resendError}
+    </p>
+  )}
+</div>
       </div>
     </section>
   )
