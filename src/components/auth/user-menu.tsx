@@ -24,7 +24,7 @@ export function UserMenu() {
         asChild
         variant="outline"
         size="lg"
-        className="border-moss-600/60 bg-canopy-900/60 font-display text-vellum-200 hover:border-moss-400 hover:bg-canopy-800 hover:text-gold-200 hidden rounded-none text-[0.68rem] tracking-[0.24em] uppercase sm:inline-flex"
+        className="border-moss-600/60 bg-canopy-900/60 font-display text-vellum-200 hover:border-moss-400 hover:bg-canopy-800 hover:text-gold-200 rounded-none text-[0.68rem] tracking-[0.24em] uppercase inline-flex"
       >
         <Link to="/login">{t('auth.signIn')}</Link>
       </Button>
@@ -42,7 +42,7 @@ export function UserMenu() {
         <Button
           variant="outline"
           size="lg"
-          className="border-moss-600/60 bg-canopy-900/60 font-display text-vellum-200 hover:border-moss-400 hover:bg-canopy-800 hover:text-gold-200 hidden rounded-none text-[0.68rem] tracking-[0.24em] uppercase sm:inline-flex"
+          className="border-moss-600/60 bg-canopy-900/60 font-display text-vellum-200 hover:border-moss-400 hover:bg-canopy-800 hover:text-gold-200 rounded-none text-[0.68rem] tracking-[0.24em] uppercase inline-flex"
         >
           <span className="border-gold-700/50 text-gold-300 flex size-5 items-center justify-center rounded-full border text-[0.6rem]">
             {initials(user.fullName)}

@@ -116,7 +116,9 @@ export function SiteHeader() {
 
           {/* ── The summons and the menu ───────────────────────────── */}
           <div className="flex items-center gap-3">
-            <LanguageSwitcher />
+            <div className="hidden sm:inline-flex">
+              <LanguageSwitcher />
+            </div>
             <UserMenu />
 
             <Button
@@ -214,9 +216,6 @@ export function SiteHeader() {
 
                     )}
 
-                    {user && (
-                    <UserMenu />
-                    )}
 
   <Button
     asChild

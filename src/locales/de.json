@@ -188,15 +188,15 @@
     "laws": {
       "gate": {
         "title": "Einlass",
-        "body": "Die Tore öffnen sich am ersten Tag um Mitternacht. Bring das Ticket mit, das deinen QR-Code trägt. Ein Handydisplay reicht, ein ausgedrucktes ist feiner."
+        "body": "Die Tore öffnen sich am ersten Tag um Mitternacht. Bring das Ticket mit, das deinen QR-Code trägt. Ein Handydisplay reicht, ein ausgedrucktes ist feiner. Frühanreise nur nach Absprache."
       },
       "quietHour": {
-        "title": "Die ruhige Stunde",
-        "body": "Zwischen Mitternacht und eins gibt es eine Pause im Klang, damit die Nachbarn des Waldes schlafen können. Nutze sie."
+        "title": "Das Ausrufen der Stunde",
+        "body": "Hörst du Musiker eine bestimmte Stunde ausrufen? Dann kannst du davon ausgehen, dass in der nächsten Stunde Lieder zu einem bestimmten Thema gespielt werden."
       },
       "fire": {
         "title": "Das Feuer",
-        "body": "Offenes Feuer gehört nur auf den Zeltplatz und niemals nach drei Uhr morgens. Die Ranger werden dich daran erinnern."
+        "body": "Offenes Feuer ist verdächtig. Lasse es nie unbewacht und habe stets etwas zum Sichern parat. Die Ranger werden dich daran erinnern."
       },
       "wood": {
         "title": "Der Wald",
@@ -208,7 +208,7 @@
       },
       "return": {
         "title": "Die Rückkehr",
-        "body": "Brich auf, wenn du gehst. Der Shuttle fährt ab vier Uhr morgens alle halbe Stunde zum Bahnhof."
+        "body": "Wir achten auf unser Naturschutzgebiet, also sei heute ein Pfadfinder und hinterlasse alles besser, als du es vorgefunden hast. Bevor du gehst, schau, ob du du beim Abbau helfen kannst."
       }
     }
   },

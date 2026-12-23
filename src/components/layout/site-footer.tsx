@@ -28,6 +28,22 @@ export function SiteFooter() {
               {t(item.labelKey)}
             </Link>
           ))}
+
+            <Link
+              key="impressum"
+              to="impressum"
+              className="text-vellum-400/50 font-display hover:text-gold-300 text-[0.62rem] tracking-[0.26em] uppercase transition-colors"
+            >
+            Impressum
+            </Link>
+            <Link
+              key="terms-and-conditions"
+              to="terms-and-conditions"
+              className="text-vellum-400/50 font-display hover:text-gold-300 text-[0.62rem] tracking-[0.26em] uppercase transition-colors"
+            >
+            Terms and Conditions
+            </Link>
+
         </nav>
       </div>
     </footer>
